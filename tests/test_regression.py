@@ -36,3 +36,5 @@ def test_matches_ground_truth(case, real, missing):
     judged = {p.value: p.status for p in res.parts if p.status != NOT_VISIBLE}
     found = {v for v, s in judged.items() if s == ABSENT}
     assert found == missing & set(judged), res.summary()
+    flags = [p for p in res.parts if p.placement in ("MISPLACED", "WRONG_SIZE")]
+    assert not flags, flags     # every part in these photos sits where the CAD puts it

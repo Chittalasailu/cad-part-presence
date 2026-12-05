@@ -24,14 +24,14 @@ Pipeline (per real image)
 from __future__ import annotations
 
 import warnings
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Dict, List, Tuple
 
 import cv2
 import numpy as np
 
 from .appearance import region_features, sibling_outlier_scores
-from .edges import color_gradient, oriented_edge_stack
+from .edges import color_gradient, estimate_blur, oriented_edge_stack
 from .io_utils import Part, check_mask_against_parts, imread_bgr, load_part_map, read_label_mask
 from .masks import PartGeometry, clean_masks, geometry_from_masks, warp_masks
 from .outline import pose_search
@@ -50,6 +50,9 @@ class Config:
     edge_tol_px: int = 2             # positional tolerance of an edge hit (working px)
     ridge_offset: float = 0.12       # "beside the outline" samples, as a fraction of part diameter
     ridge_ratio: float = 1.0         # outline edge must be >= this x the strongest side sample
+    ridge_min_px: float = 4.0        # side samples at least this far from the outline (working px)
+    blur_adapt: bool = True          # blurred photo: side samples at least 2 + blur_ridge_k x blur sigma away
+    blur_ridge_k: float = 1.5
     outline_threshold: float = 0.30  # cue A: minimum outline score for PRESENT
     outline_strong: float = 0.70     # cue A this high overrides an appearance outlier
     appearance_z: float = 3.0        # cue B: robust z-score that marks a sibling outlier
@@ -186,6 +189,10 @@ class PresenceDetector:
         wh, ww = int(round(H * s)), int(round(W * s))
         real_w = cv2.resize(real, (ww, wh), interpolation=cv2.INTER_AREA)
         mag, theta = color_gradient(real_w)
+        blur = estimate_blur(real_w)
+        if cfg.blur_adapt:
+            # a blurred edge is spread over several px: sample "beside the outline" clear of it
+            cfg = replace(cfg, ridge_min_px=max(cfg.ridge_min_px, 2.0 + cfg.blur_ridge_k * blur))
         stack = oriented_edge_stack(mag, theta, cfg.n_bins, cfg.edge_tol_px)
 
         # clean the mask once at full resolution; outlines at working resolution
@@ -205,9 +212,11 @@ class PresenceDetector:
                 geoms, label_work = geometry_from_masks(parts, warp_masks(masks, M_w, (wh, ww)), raw, (wh, ww))
                 tau = self._edge_threshold(mag, label_work)
         reg["edge_threshold"] = round(tau, 3)
+        reg["blur_px"] = round(blur, 2)
+        reg["ridge_min_px"] = round(cfg.ridge_min_px, 2)
 
         # cue A: outline evidence
-        evidence = {p.value: self._outline_evidence(geoms.get(p.value), stack, tau) for p in parts}
+        evidence = {p.value: self._outline_evidence(geoms.get(p.value), stack, tau, cfg) for p in parts}
 
         # cue B: appearance against sibling copies that passed cue A
         lab = cv2.cvtColor(real_w, cv2.COLOR_BGR2LAB).astype(np.float32)
@@ -239,10 +248,10 @@ class PresenceDetector:
         return max(3.0 * noise, 6.0)
 
     # --------------------------------------------------------- cue A per part
-    def _outline_evidence(self, g: PartGeometry | None, stack, tau):
+    def _outline_evidence(self, g: PartGeometry | None, stack, tau, cfg: Config | None = None):
         if g is None or not g.visible or g.points is None or len(g.points) < 12:
             return None
-        cfg = self.cfg
+        cfg = cfg or self.cfg
         nb, wh, ww = stack.shape
         D = g.diameter
         # a nut or washer may sit at any angle on its bolt, so compact, roughly
@@ -261,7 +270,7 @@ class PresenceDetector:
         sh = np.arange(-dmax, dmax + 1)
         DX, DY = [a.ravel() for a in np.meshgrid(sh, sh)]
         return pose_search(g, stack, tau, ridge_ratio=cfg.ridge_ratio, ridge_offset=cfg.ridge_offset,
-                           rots=rots, scales=(1.0,), DX=DX, DY=DY)
+                           rots=rots, scales=(1.0,), DX=DX, DY=DY, ridge_min_px=cfg.ridge_min_px)
 
     # ------------------------------------------------------------- decision
     def _decide(self, p: Part, g: PartGeometry | None, ev, app, s) -> PartResult:

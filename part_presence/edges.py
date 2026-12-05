@@ -36,6 +36,28 @@ def color_gradient(img_bgr: np.ndarray, sigma: float = 1.2):
     return mag.astype(np.float32), theta
 
 
+def estimate_blur(img_bgr: np.ndarray, pre_sigma: float = 1.2, probe_sigma: float = 2.5) -> float:
+    """Gaussian blur of the photo beyond pre_sigma, in px (about 0 for a sharp photo).
+
+    Re-blur ratio at strong edge peaks: a step edge blurred by s has peak gradient
+    proportional to 1/s, so blurring it further by p lowers the peak by
+    sqrt(s^2 + p^2) / s, which gives s.
+    """
+    L = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32)
+
+    def grad(sig):
+        b = cv2.GaussianBlur(L, (0, 0), sig)
+        return np.hypot(cv2.Sobel(b, cv2.CV_32F, 1, 0), cv2.Sobel(b, cv2.CV_32F, 0, 1))
+
+    g1, g2 = grad(pre_sigma), grad(float(np.hypot(pre_sigma, probe_sigma)))
+    peak = (g1 >= cv2.dilate(g1, np.ones((5, 5), np.uint8))) & (g1 >= np.percentile(g1, 99.5)) & (g1 > 0)
+    if peak.sum() < 50:
+        return 0.0
+    r = float(np.median(g1[peak] / np.maximum(g2[peak], 1e-6)))
+    s_total = probe_sigma / np.sqrt(max(r * r - 1.0, 1e-6))
+    return float(np.sqrt(max(s_total ** 2 - pre_sigma ** 2, 0.0)))
+
+
 def oriented_edge_stack(mag: np.ndarray, theta: np.ndarray, n_bins: int = 8,
                         tol_px: int = 2) -> np.ndarray:
     """E[k] = gradient energy whose orientation is close to bin k, spread by tol_px.

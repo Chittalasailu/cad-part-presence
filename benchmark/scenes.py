@@ -149,6 +149,30 @@ def perturb(img: np.ndarray, kind: str) -> np.ndarray:
     elif kind == "jpeg_q30":
         ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 30])
         return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    elif kind == "blur_0.25pct":
+        f = cv2.GaussianBlur(f, (0, 0), 0.0025 * max(img.shape[:2]))
+    elif kind == "defocus":
+        r = max(1, int(round(0.004 * max(img.shape[:2]))))
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)).astype(np.float32)
+        f = cv2.filter2D(f, -1, k / k.sum())
+    elif kind == "motion_blur":
+        n = max(3, int(round(0.008 * max(img.shape[:2]))))
+        k = np.zeros((n, n), np.float32)
+        cv2.line(k, (0, n - 1), (n - 1, int(round(n * 0.4))), 1.0, 1)
+        f = cv2.filter2D(f, -1, k / k.sum())
+    elif kind == "noise_20":
+        f = f + np.random.default_rng(2).normal(0, 20, f.shape)
+    elif kind == "gamma_dark":
+        f = 255.0 * (f / 255.0) ** 1.8
+    elif kind == "warm_light":
+        f = f * np.float32([1.15, 1.0, 0.85])
+    elif kind == "jpeg_q15":
+        ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 15])
+        return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    elif kind == "rotate_-2.5deg":
+        H, W = img.shape[:2]
+        R = cv2.getRotationMatrix2D((W / 2, H / 2), -2.5, 1.0)
+        return cv2.warpAffine(img, R, (W, H), borderMode=cv2.BORDER_REFLECT)
     elif kind == "half_res":
         return cv2.resize(img, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
     elif kind == "rotate_1.5deg":
@@ -162,6 +186,9 @@ def perturb(img: np.ndarray, kind: str) -> np.ndarray:
 
 PERTURBATIONS = ["darker", "brighter", "low_contrast", "colour_cast", "blur", "noise", "jpeg_q30",
                  "half_res", "rotate_1.5deg"]
+# used only by the fresh round (benchmark/run_benchmark.py --fresh), defined after the round-1 fixes
+PERTURBATIONS_FRESH = ["blur_0.25pct", "defocus", "motion_blur", "noise_20", "gamma_dark", "warm_light",
+                       "jpeg_q15", "rotate_-2.5deg"]
 
 
 # ----------------------------------------------------------------------------- synthetic scenes

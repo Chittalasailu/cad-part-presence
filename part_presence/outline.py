@@ -15,14 +15,16 @@ from .masks import PartGeometry
 def pose_search(g: PartGeometry, stack: np.ndarray, tau: float, *, ridge_ratio: float, ridge_offset: float,
                 rots: Iterable[float], scales: Iterable[float], DX: np.ndarray, DY: np.ndarray,
                 center: tuple = (0.0, 0.0), max_points: Optional[int] = None,
-                plateau: Optional[float] = None) -> dict:
+                plateau: Optional[float] = None, ridge_min_px: float = 4.0) -> dict:
     """Best ridge score over rotations (rad) x scales x shifts (DX, DY, working px).
 
     The outline is rotated and scaled about the part's centroid, then moved
     by center + (dx, dy). An outline point counts when the photo has a strong
     edge of the right orientation there (>= tau) that also peaks on the
     outline: it is at least ridge_ratio x the edge strength a little to
-    either side (ridge_offset x part diameter away).
+    either side (ridge_offset x part diameter away, at least ridge_min_px;
+    the detector raises that floor for blurred photos, where an edge is
+    spread over several pixels).
 
     With plateau set, the returned shift is the centre of all shifts that
     score within `plateau` of the best one (the dilated edge map gives a flat
@@ -39,7 +41,7 @@ def pose_search(g: PartGeometry, stack: np.ndarray, tau: float, *, ridge_ratio: 
     DY = np.asarray(DY, np.float32)
     best = None
     for s in scales:
-        off = max(4.0, ridge_offset * g.diameter * s)
+        off = max(ridge_min_px, ridge_offset * g.diameter * s)
         for a in rots:
             ca, sa = np.cos(a), np.sin(a)
             rx = s * (P[:, 0] * ca - P[:, 1] * sa) + cx + center[0]

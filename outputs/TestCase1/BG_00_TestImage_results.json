@@ -4,11 +4,11 @@
   "mask_path": "data\\TestCase1\\Mask_00_00.bmp",
   "json_path": "data\\TestCase1\\0000.json",
   "registration": {
-    "identity_score": 0.7562,
-    "aligned_score": 0.7946,
+    "identity_score": 0.7812,
+    "aligned_score": 0.8192,
     "shift_px_work": [
       -3,
-      7
+      6
     ],
     "scale": 1.005,
     "rotation_deg": 0.25,
@@ -17,33 +17,62 @@
       [
         1.0049899816513062,
         -0.004389999900013208,
-        -11.780420303344727
+        -11.90758991241455
       ],
       [
         0.004389999900013208,
         1.0049899816513062,
-        0.044360000640153885
+        -2.0621800422668457
       ]
     ],
-    "edge_threshold": 14.214,
+    "edge_threshold": 14.217,
+    "blur_px": 0.0,
+    "ridge_min_px": 4.0,
     "placement": {
       "parts_measured": 11,
       "drift_model": [
         [
-          1.0019999742507935,
-          0.006000000052154064,
-          -4.950500011444092
+          0.9998999834060669,
+          0.00570000009611249,
+          -1.3967000246047974
         ],
         [
-          -0.006000000052154064,
-          1.0019999742507935,
-          0.6104999780654907
+          -0.00570000009611249,
+          0.9998999834060669,
+          2.703900098800659
         ]
       ],
-      "location_uncertainty": 0.447,
-      "location_judgeable": false,
-      "size_uncertainty": 0.262,
-      "size_judgeable": false,
+      "location_judgeable": true,
+      "judged_types": [
+        "large_washer"
+      ],
+      "location_uncertainty": 0.147,
+      "by_type": {
+        "hex nut style 1 gradeab_iso-7_brep_1": {
+          "parts": 6,
+          "drift_model": "local",
+          "location_uncertainty": 0.533,
+          "size_uncertainty": 0.272
+        },
+        "hex nut style 1 gradeab_iso-7_brep_1 (on its large_washer)": {
+          "parts": 4,
+          "drift_model": "relative to the part it sits on",
+          "location_uncertainty": 0.437,
+          "size_uncertainty": 0.272
+        },
+        "large_washer": {
+          "parts": 4,
+          "drift_model": "partial",
+          "location_uncertainty": 0.147,
+          "size_uncertainty": 0.111
+        },
+        "m8_nuts": {
+          "parts": 1,
+          "drift_model": "none (fewer than 3 copies)",
+          "location_uncertainty": null,
+          "size_uncertainty": null
+        }
+      },
       "position_tol": 0.15
     }
   },
@@ -80,22 +109,22 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo",
-      "outline_score": 0.823,
+      "outline_score": 0.82,
       "appearance_z": null,
       "appearance_peers": [],
-      "visible_px_full": 2698621,
+      "visible_px_full": 2699148,
       "raw_px_full": 2672169,
-      "n_outline_pts": 2067,
+      "n_outline_pts": 2069,
       "shift_px": [
-        4.5,
-        -6.7
+        6.7,
+        -4.5
       ],
       "rotation_deg": -1.0,
       "bbox_full": [
         1245,
-        204,
+        202,
         3073,
-        2137
+        2135
       ],
       "placement": null,
       "placement_reason": "large part: it defines the global alignment, so it is the reference",
@@ -192,41 +221,41 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.788,
-      "appearance_z": 1.7,
+      "outline_score": 0.985,
+      "appearance_z": 1.5,
       "appearance_peers": [
         7,
         8,
         9
       ],
-      "visible_px_full": 14049,
+      "visible_px_full": 14155,
       "raw_px_full": 14443,
-      "n_outline_pts": 340,
+      "n_outline_pts": 194,
       "shift_px": [
-        2.2,
+        0.0,
         4.5
       ],
-      "rotation_deg": -5.0,
+      "rotation_deg": -7.5,
       "bbox_full": [
         1505,
         1913,
         1738,
-        2068
+        2065
       ],
-      "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.782,
+      "placement": "OK",
+      "placement_reason": "offset 4 px (3% of part size) from where the other parts predict, size 99% of its siblings: within tolerance",
+      "placement_score": 0.974,
       "offset_px": [
-        -2.5,
-        7.3
+        -3.2,
+        -1.7
       ],
-      "offset_rel": 0.058,
-      "size_ratio": 0.994,
+      "offset_rel": 0.027,
+      "size_ratio": 0.988,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.147,
       "found_offset_px": [
-        1.5,
-        3.0
+        1.1,
+        4.5
       ],
       "found_scale": 1.0
     },
@@ -236,40 +265,40 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.672,
-      "appearance_z": 1.22,
+      "outline_score": 0.953,
+      "appearance_z": 1.45,
       "appearance_peers": [
         6,
         9
       ],
-      "visible_px_full": 25424,
+      "visible_px_full": 25254,
       "raw_px_full": 25535,
-      "n_outline_pts": 570,
+      "n_outline_pts": 319,
       "shift_px": [
         -6.7,
-        0.0
+        -2.2
       ],
       "rotation_deg": 5.0,
       "bbox_full": [
         1396,
-        930,
+        927,
         1678,
-        1187
+        1185
       ],
-      "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.698,
+      "placement": "OK",
+      "placement_reason": "offset 6 px (3% of part size) from where the other parts predict, size 102% of its siblings: within tolerance",
+      "placement_score": 0.944,
       "offset_px": [
-        -8.2,
-        1.3
+        -0.4,
+        -5.7
       ],
-      "offset_rel": 0.046,
+      "offset_rel": 0.032,
       "size_ratio": 1.025,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.147,
       "found_offset_px": [
-        -10.1,
-        -4.5
+        -4.5,
+        -3.0
       ],
       "found_scale": 1.025
     },
@@ -279,15 +308,15 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.453,
-      "appearance_z": 1.43,
+      "outline_score": 0.549,
+      "appearance_z": 1.42,
       "appearance_peers": [
         6,
         9
       ],
-      "visible_px_full": 12439,
+      "visible_px_full": 12504,
       "raw_px_full": 12775,
-      "n_outline_pts": 318,
+      "n_outline_pts": 184,
       "shift_px": [
         4.5,
         -2.2
@@ -295,26 +324,26 @@
       "rotation_deg": -10.0,
       "bbox_full": [
         2547,
-        1873,
+        1870,
         2773,
-        2034
+        2032
       ],
-      "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.629,
+      "placement": "OK",
+      "placement_reason": "offset 10 px (8% of part size) from where the other parts predict, size 102% of its siblings: within tolerance",
+      "placement_score": 0.929,
       "offset_px": [
-        15.2,
-        2.3
+        8.8,
+        -4.7
       ],
-      "offset_rel": 0.122,
-      "size_ratio": 1.012,
+      "offset_rel": 0.079,
+      "size_ratio": 1.025,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.147,
       "found_offset_px": [
-        20.9,
-        -8.2
+        22.4,
+        -4.5
       ],
-      "found_scale": 1.012
+      "found_scale": 1.025
     },
     {
       "name": "large_washer_2",
@@ -322,16 +351,16 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.754,
+      "outline_score": 0.969,
       "appearance_z": 0.6,
       "appearance_peers": [
         6,
         7,
         8
       ],
-      "visible_px_full": 17185,
+      "visible_px_full": 17220,
       "raw_px_full": 17200,
-      "n_outline_pts": 402,
+      "n_outline_pts": 228,
       "shift_px": [
         4.5,
         -2.2
@@ -341,21 +370,21 @@
         2032,
         1449,
         2283,
-        1646
+        1644
       ],
-      "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.74,
+      "placement": "OK",
+      "placement_reason": "offset 3 px (2% of part size) from where the other parts predict, size 98% of its siblings: within tolerance",
+      "placement_score": 0.943,
       "offset_px": [
-        0.7,
-        5.4
+        0.2,
+        3.4
       ],
-      "offset_rel": 0.037,
-      "size_ratio": 0.981,
+      "offset_rel": 0.023,
+      "size_ratio": 0.975,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.147,
       "found_offset_px": [
-        3.0,
+        6.0,
         -3.0
       ],
       "found_scale": 0.988
@@ -366,22 +395,22 @@
       "status": "ABSENT",
       "confidence": "high",
       "reason": "expected outline not found in the photo",
-      "outline_score": 0.081,
+      "outline_score": 0.112,
       "appearance_z": null,
       "appearance_peers": null,
-      "visible_px_full": 23121,
+      "visible_px_full": 23036,
       "raw_px_full": 23418,
-      "n_outline_pts": 479,
+      "n_outline_pts": 278,
       "shift_px": [
-        4.5,
-        4.5
+        2.2,
+        2.2
       ],
       "rotation_deg": -7.5,
       "bbox_full": [
         2657,
         896,
         2930,
-        1149
+        1147
       ],
       "placement": null,
       "placement_reason": "",
@@ -530,37 +559,37 @@
       "status": "PRESENT",
       "confidence": "low",
       "reason": "outline found in the photo",
-      "outline_score": 0.368,
+      "outline_score": 0.371,
       "appearance_z": null,
       "appearance_peers": [],
-      "visible_px_full": 6448,
+      "visible_px_full": 6443,
       "raw_px_full": 6916,
-      "n_outline_pts": 144,
+      "n_outline_pts": 143,
       "shift_px": [
         2.2,
-        0.0
+        2.2
       ],
       "rotation_deg": 10.0,
       "bbox_full": [
         2576,
-        650,
+        647,
         2643,
-        759
+        757
       ],
       "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.576,
+      "placement_reason": "location uncertainty for m8_nuts parts unknown (fewer than 3 measured copies) exceeds the 15% tolerance in this photo",
+      "placement_score": 0.552,
       "offset_px": [
-        8.3,
-        22.9
+        9.0,
+        10.1
       ],
-      "offset_rel": 0.269,
+      "offset_rel": 0.149,
       "size_ratio": 1.275,
-      "size_gain": 0.021,
-      "placement_uncertainty": 0.447,
+      "size_gain": 0.098,
+      "placement_uncertainty": null,
       "found_offset_px": [
         6.7,
-        10.1
+        13.4
       ],
       "found_scale": 1.275
     },
@@ -700,41 +729,41 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.531,
+      "outline_score": 0.524,
       "appearance_z": 1.6,
       "appearance_peers": [
         23,
         25,
         26
       ],
-      "visible_px_full": 20512,
+      "visible_px_full": 20427,
       "raw_px_full": 20258,
-      "n_outline_pts": 211,
+      "n_outline_pts": 210,
       "shift_px": [
-        4.5,
-        4.5
+        6.7,
+        2.2
       ],
-      "rotation_deg": 20.0,
+      "rotation_deg": -5.0,
       "bbox_full": [
         2583,
         1904,
         2753,
-        2063
+        2061
       ],
       "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.668,
+      "placement_reason": "location uncertainty for hex nut style 1 gradeab_iso-7_brep_1 (on its large_washer) parts +/-44% of part size exceeds the 15% tolerance in this photo",
+      "placement_score": 0.757,
       "offset_px": [
-        22.8,
-        -23.8
+        5.6,
+        -29.1
       ],
-      "offset_rel": 0.204,
-      "size_ratio": 1.093,
+      "offset_rel": 0.184,
+      "size_ratio": 1.044,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.437,
       "found_offset_px": [
-        28.9,
-        -34.3
+        28.0,
+        -33.6
       ],
       "found_scale": 1.175
     },
@@ -744,43 +773,43 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.563,
-      "appearance_z": 1.29,
+      "outline_score": 0.578,
+      "appearance_z": 1.42,
       "appearance_peers": [
         22,
         25,
         26
       ],
-      "visible_px_full": 25213,
+      "visible_px_full": 25123,
       "raw_px_full": 24811,
-      "n_outline_pts": 238,
+      "n_outline_pts": 237,
       "shift_px": [
-        -4.5,
-        -4.5
+        2.2,
+        -6.7
       ],
-      "rotation_deg": 5.0,
+      "rotation_deg": -20.0,
       "bbox_full": [
         2072,
-        1490,
+        1487,
         2251,
-        1669
+        1667
       ],
       "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.664,
+      "placement_reason": "location uncertainty for hex nut style 1 gradeab_iso-7_brep_1 (on its large_washer) parts +/-44% of part size exceeds the 15% tolerance in this photo",
+      "placement_score": 0.658,
       "offset_px": [
-        19.7,
-        -25.3
+        14.2,
+        -23.9
       ],
-      "offset_rel": 0.179,
-      "size_ratio": 1.093,
+      "offset_rel": 0.155,
+      "size_ratio": 1.078,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.437,
       "found_offset_px": [
-        22.4,
-        -33.6
+        20.2,
+        -26.9
       ],
-      "found_scale": 1.175
+      "found_scale": 1.212
     },
     {
       "name": "hex nut style 1 gradeab_iso-7_BRep_1.021",
@@ -796,14 +825,14 @@
       "n_outline_pts": 254,
       "shift_px": [
         9.0,
-        6.7
+        9.0
       ],
       "rotation_deg": 0.0,
       "bbox_full": [
         2697,
-        950,
+        948,
         2912,
-        1140
+        1138
       ],
       "placement": null,
       "placement_reason": "",
@@ -822,41 +851,41 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.541,
-      "appearance_z": 2.02,
+      "outline_score": 0.563,
+      "appearance_z": 1.5,
       "appearance_peers": [
         22,
         23,
         26
       ],
-      "visible_px_full": 31807,
+      "visible_px_full": 31812,
       "raw_px_full": 31493,
       "n_outline_pts": 268,
       "shift_px": [
         -9.0,
-        6.7
+        9.0
       ],
       "rotation_deg": 30.0,
       "bbox_full": [
         1443,
-        974,
+        972,
         1631,
-        1187
+        1185
       ],
       "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.619,
+      "placement_reason": "location uncertainty for hex nut style 1 gradeab_iso-7_brep_1 (on its large_washer) parts +/-44% of part size exceeds the 15% tolerance in this photo",
+      "placement_score": 0.642,
       "offset_px": [
-        -25.3,
-        10.1
+        -6.7,
+        11.9
       ],
-      "offset_rel": 0.136,
-      "size_ratio": 0.907,
+      "offset_rel": 0.068,
+      "size_ratio": 0.867,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.437,
       "found_offset_px": [
-        -26.9,
-        4.5
+        -11.2,
+        9.0
       ],
       "found_scale": 0.975
     },
@@ -866,43 +895,43 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.589,
-      "appearance_z": 1.1,
+      "outline_score": 0.603,
+      "appearance_z": 0.61,
       "appearance_peers": [
         22,
         23,
         25
       ],
-      "visible_px_full": 20547,
+      "visible_px_full": 20376,
       "raw_px_full": 20102,
       "n_outline_pts": 219,
       "shift_px": [
         2.2,
-        2.2
+        4.5
       ],
-      "rotation_deg": 0.0,
+      "rotation_deg": 5.0,
       "bbox_full": [
         1541,
-        1949,
+        1947,
         1700,
-        2108
+        2106
       ],
       "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.621,
+      "placement_reason": "location uncertainty for hex nut style 1 gradeab_iso-7_brep_1 (on its large_washer) parts +/-44% of part size exceeds the 15% tolerance in this photo",
+      "placement_score": 0.612,
       "offset_px": [
-        -40.1,
-        -20.4
-      ],
-      "offset_rel": 0.278,
-      "size_ratio": 0.872,
-      "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
-      "found_offset_px": [
-        -35.8,
+        -23.5,
         -24.6
       ],
-      "found_scale": 0.938
+      "offset_rel": 0.211,
+      "size_ratio": 0.956,
+      "size_gain": 0.0,
+      "placement_uncertainty": 0.437,
+      "found_offset_px": [
+        -22.4,
+        -20.2
+      ],
+      "found_scale": 1.075
     },
     {
       "name": "hex nut style 1 gradeab_iso-7_BRep_1.003",
@@ -910,39 +939,39 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo",
-      "outline_score": 0.748,
+      "outline_score": 0.778,
       "appearance_z": null,
       "appearance_peers": [],
-      "visible_px_full": 3111,
+      "visible_px_full": 3096,
       "raw_px_full": 3107,
-      "n_outline_pts": 127,
+      "n_outline_pts": 126,
       "shift_px": [
         4.5,
-        -4.5
+        4.5
       ],
-      "rotation_deg": 2.5,
+      "rotation_deg": 5.0,
       "bbox_full": [
         1236,
         898,
         1268,
-        1030
+        1028
       ],
       "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.748,
+      "placement_reason": "location uncertainty for hex nut style 1 gradeab_iso-7_brep_1 parts +/-53% of part size exceeds the 15% tolerance in this photo",
+      "placement_score": 0.778,
       "offset_px": [
-        10.0,
-        5.7
+        8.0,
+        3.0
       ],
-      "offset_rel": 0.182,
-      "size_ratio": 0.975,
+      "offset_rel": 0.136,
+      "size_ratio": 0.913,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.533,
       "found_offset_px": [
-        7.2,
-        1.6
+        6.7,
+        -1.1
       ],
-      "found_scale": 0.975
+      "found_scale": 0.913
     },
     {
       "name": "hex nut style 1 gradeab_iso-7_BRep_1.004",
@@ -1054,37 +1083,37 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo",
-      "outline_score": 0.768,
+      "outline_score": 0.754,
       "appearance_z": null,
       "appearance_peers": [],
-      "visible_px_full": 5560,
+      "visible_px_full": 5494,
       "raw_px_full": 5565,
-      "n_outline_pts": 125,
+      "n_outline_pts": 126,
       "shift_px": [
         -2.2,
-        2.2
+        4.5
       ],
       "rotation_deg": -2.5,
       "bbox_full": [
         2493,
-        676,
+        674,
         2587,
-        737
+        735
       ],
       "placement": "CANNOT_JUDGE",
-      "placement_reason": "location uncertainty +/-45% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
-      "placement_score": 0.768,
+      "placement_reason": "location uncertainty for hex nut style 1 gradeab_iso-7_brep_1 parts +/-53% of part size exceeds the 15% tolerance in this photo",
+      "placement_score": 0.722,
       "offset_px": [
-        -0.5,
-        14.6
+        -18.6,
+        -2.2
       ],
-      "offset_rel": 0.173,
+      "offset_rel": 0.224,
       "size_ratio": 0.975,
       "size_gain": 0.0,
-      "placement_uncertainty": 0.447,
+      "placement_uncertainty": 0.533,
       "found_offset_px": [
         -2.2,
-        2.2
+        3.4
       ],
       "found_scale": 0.975
     }
@@ -1100,9 +1129,9 @@
     "NOT_VISIBLE": 18
   },
   "placement_summary": {
-    "OK": 0,
+    "OK": 4,
     "MISPLACED": 0,
     "WRONG_SIZE": 0,
-    "CANNOT_JUDGE": 11
+    "CANNOT_JUDGE": 7
   }
 }

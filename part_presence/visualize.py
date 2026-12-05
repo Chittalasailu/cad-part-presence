@@ -292,6 +292,8 @@ def header(img: np.ndarray, title: str, result: ImageResult | None, legend: bool
             ps = result.placement_summary()
             if pl.get("location_judgeable"):
                 chips.append(("Wrong place/size", ps[MISPLACED] + ps[WRONG_SIZE], AMBER))
+                if ps[CANNOT_JUDGE]:
+                    chips.append(("Place/size not judgeable", ps[CANNOT_JUDGE], GREY))
             else:
                 chips.append(("Place/size: cannot judge here", None, GREY))
         x = 14

@@ -1,11 +1,13 @@
 """Benchmark on scenarios that were not used while the method was developed.
 
-    python benchmark/run_benchmark.py              # full run, about 10 minutes on 6 cores
+    python benchmark/run_benchmark.py              # main round, about 25 minutes on 6 cores
+    python benchmark/run_benchmark.py --fresh      # fresh round: new seeds, degradations and edit sizes
     python benchmark/run_benchmark.py --quick      # a few scenarios per family
 
-Writes benchmark/RESULTS.md, benchmark/results.json and example images in
-benchmark/examples/. Generated inputs go to benchmark/_work/ (not committed).
-See scenes.py for how the scenarios are made.
+The main round writes benchmark/RESULTS.md, results.json and examples/; the
+fresh round RESULTS_fresh.md, results_fresh.json and examples_fresh/.
+Generated inputs go to benchmark/_work*/ (not committed). See scenes.py for
+how the scenarios are made.
 """
 from __future__ import annotations
 
@@ -28,13 +30,32 @@ import scenes  # noqa: E402
 from part_presence.detector import ABSENT, NOT_VISIBLE, PRESENT, PresenceDetector  # noqa: E402
 from part_presence.io_utils import discover_cases, imwrite  # noqa: E402
 
-WORK = os.path.join(HERE, "_work")
-EXAMPLES = os.path.join(HERE, "examples")
 FLAGS = ("MISPLACED", "WRONG_SIZE")
+
+ROUNDS = {
+    # seeds below 100 were used while developing the placement check; the benchmark never uses them
+    "main": {"seed0": 100, "perturb": scenes.PERTURBATIONS, "move": 0.6, "resize": (0.80, 1.25),
+             "md": "RESULTS.md", "json": "results.json", "examples": "examples", "work": "_work",
+             "title": "Benchmark, main round",
+             "intro": "These scenarios were first run blind, before any setting had seen them: that result is "
+                      "kept unchanged in [RESULTS_round1.md](RESULTS_round1.md). The fixes described in the "
+                      "README were made after studying it (and the development seeds 3, 5, 7), so this rerun "
+                      "of the same scenarios is no longer blind. [RESULTS_fresh.md](RESULTS_fresh.md) is the "
+                      "check on scenarios the fixes were not developed on."},
+    # defined after the round-1 fixes; nothing was tuned on it
+    "fresh": {"seed0": 300, "perturb": scenes.PERTURBATIONS_FRESH, "move": 0.45, "resize": (0.85, 1.20),
+              "md": "RESULTS_fresh.md", "json": "results_fresh.json", "examples": "examples_fresh",
+              "work": "_work_fresh", "title": "Benchmark, fresh round (blind check of the fixes)",
+              "intro": "New synthetic seeds (300 onwards, never run before), new photo degradations (other "
+                       "blur kinds and strengths, stronger noise and JPEG, other lighting, another rotation) and "
+                       "other edit sizes (moves of 0.45 x part size, resizes to 85 % / 120 %). The photo part was "
+                       "run once before, on an intermediate version (with seeds 200 onwards); its totals were "
+                       "seen but nothing was tuned on it. No setting was changed after this run."},
+}
 
 
 # ----------------------------------------------------------------------------- building scenarios
-def photo_scenarios(data_root: str, gt: dict, quick: bool) -> list:
+def photo_scenarios(data_root: str, gt: dict, quick: bool, rnd: dict, work: str) -> list:
     out = []
     cases = {c.name: c for c in discover_cases(data_root)}
     # global degradations of every supplied photo
@@ -44,10 +65,10 @@ def photo_scenarios(data_root: str, gt: dict, quick: bool) -> list:
             if key not in gt:
                 continue
             img = cv2.imdecode(np.fromfile(real, np.uint8), cv2.IMREAD_COLOR)
-            kinds = scenes.PERTURBATIONS[:3] if quick else scenes.PERTURBATIONS
+            kinds = rnd["perturb"][:3] if quick else rnd["perturb"]
             for kind in kinds:
                 sid = f"photo_degrade__{case.name}_{os.path.splitext(os.path.basename(real))[0]}__{kind}"
-                path = os.path.join(WORK, sid + ".png")
+                path = os.path.join(work, sid + ".png")
                 imwrite(path, scenes.perturb(img, kind))
                 out.append({"id": sid, "family": "photo_degrade", "kind": kind,
                             "paths": {"real": path, "cad": case.cad_path, "mask": case.mask_path, "json": case.json_path},
@@ -75,21 +96,21 @@ def photo_scenarios(data_root: str, gt: dict, quick: bool) -> list:
             edits = [("photo_remove", "remove", scenes.inpaint(img, um, D), {})]
             top = set(ctx.geoms[v].parents) <= large
             if top:
-                d = scenes.free_direction(ctx, unit, 0.6 * ctx.geoms[v].diameter)
+                d = scenes.free_direction(ctx, unit, rnd["move"] * ctx.geoms[v].diameter)
                 if d is not None:
                     dx, dy = d[0] / ctx.scale, d[1] / ctx.scale
                     M = np.float32([[1, 0, dx], [0, 1, dy]])
                     edits.append(("photo_move", "move", scenes.paste(scenes.inpaint(img, um, D), img, um, M, D),
                                   {"offset_px": [round(dx, 1), round(dy, 1)]}))
                 cy, cx = [float(np.mean(a)) for a in np.nonzero(um)]
-                for f in (0.80, 1.25):
+                for f in rnd["resize"]:
                     M = cv2.getRotationMatrix2D((cx, cy), 0.0, f)
                     bg = scenes.inpaint(img, um, D) if f < 1 else img
                     edits.append(("photo_resize", f"resize_{f:.2f}", scenes.paste(bg, img, um, M, D),
                                   {"size_ratio": f}))
             for fam, kind, edited, applied in edits:
                 sid = f"{fam}__{tag}__{kind}"
-                path = os.path.join(WORK, sid + ".png")
+                path = os.path.join(work, sid + ".png")
                 imwrite(path, edited)
                 out.append({"id": sid, "family": fam, "kind": kind, "paths": {"real": path, **paths},
                             "base_absent": sorted(base), "modified": sorted(unit),
@@ -101,15 +122,12 @@ def photo_scenarios(data_root: str, gt: dict, quick: bool) -> list:
 SYN_KINDS = ["none", "remove", "move_small", "move_large", "resize_0.80", "resize_1.20", "nut_0.80"]
 
 
-SEED0 = 100   # seeds below 100 were used while developing the placement check; the benchmark never uses them
-
-
-def synthetic_scenarios(n_seeds: int) -> list:
+def synthetic_scenarios(n_seeds: int, seed0: int, work: str) -> list:
     out = []
-    for seed in range(SEED0, SEED0 + n_seeds):
+    for seed in range(seed0, seed0 + n_seeds):
         for kind in SYN_KINDS:
             sid = f"synthetic__seed{seed:03d}__{kind}"
-            info = scenes.synthetic_scene(os.path.join(WORK, sid), seed, kind)
+            info = scenes.synthetic_scene(os.path.join(work, sid), seed, kind)
             out.append({"id": sid, "family": "synthetic_" + kind.split("_")[0] if not kind.startswith("move")
                         else "synthetic_" + kind, "kind": kind, "paths": info["paths"], "base_absent": [],
                         "modified": info["modified"], "expect_absent": info["expect_absent"],
@@ -126,7 +144,7 @@ def run_one(scn: dict) -> dict:
     if scn.get("example"):
         from part_presence.visualize import make_outputs
         imgs = make_outputs(ctx, res, scn["id"].replace("__", " / "))
-        imwrite(os.path.join(EXAMPLES, scn["id"] + ".jpg"), imgs["panel"], quality=85)
+        imwrite(os.path.join(scn["example_dir"], scn["id"] + ".jpg"), imgs["panel"], quality=85)
     parts = {str(q.value): {"name": q.name, "status": q.status, "placement": q.placement,
                             "offset_px": q.offset_px, "offset_rel": q.offset_rel, "size_ratio": q.size_ratio}
              for q in res.parts}
@@ -180,21 +198,24 @@ def score(scn: dict, out: dict) -> dict:
     return r
 
 
-FAMILY_TEXT = {
-    "photo_degrade": ("Supplied photos, global degradation", "-"),
-    "photo_remove": ("Supplied photos, part removed (inpainted)", "ABSENT"),
-    "photo_move": ("Supplied photos, part moved 0.6 x its size", "ABSENT or MISPLACED"),
-    "photo_resize": ("Supplied photos, part resized to 80 % / 125 %", "ABSENT or WRONG_SIZE"),
+def family_text(rnd: dict) -> dict:
+    a, b = rnd["resize"]
+    return {
+    "photo_degrade": ("Supplied photos, global degradation (" + ", ".join(rnd["perturb"]) + ")", "-"),
+    "photo_remove": ("Supplied photos, part (with what sits on it) removed (inpainted)", "ABSENT"),
+    "photo_move": (f"Supplied photos, part moved {rnd['move']} x its size", "ABSENT or MISPLACED"),
+    "photo_resize": (f"Supplied photos, part resized to {100 * a:.0f} % / {100 * b:.0f} %", "ABSENT or WRONG_SIZE"),
     "synthetic_none": ("Synthetic, nothing changed", "-"),
     "synthetic_remove": ("Synthetic, washer + nut removed", "ABSENT"),
     "synthetic_move_small": ("Synthetic, washer + nut moved 0.3 x washer size", "PRESENT + MISPLACED"),
     "synthetic_move_large": ("Synthetic, washer + nut moved 0.6 x washer size", "PRESENT + MISPLACED"),
     "synthetic_resize": ("Synthetic, washer + nut scaled to 80 % / 120 %", "PRESENT + WRONG_SIZE"),
     "synthetic_nut": ("Synthetic, nut alone scaled to 80 % (wrong nut size)", "PRESENT + WRONG_SIZE"),
-}
+    }
 
 
-def write_report(scns, outs, path_md, path_json, wall):
+def write_report(scns, outs, path_md, path_json, wall, rnd):
+    FAMILY_TEXT = family_text(rnd)
     by_id = {o["id"]: o for o in outs}
     fams = {}
     rows = []
@@ -217,10 +238,10 @@ def write_report(scns, outs, path_md, path_json, wall):
     def pct(a, b):
         return "-" if b == 0 else f"{a}/{b} ({100.0 * a / b:.0f} %)"
 
-    lines = ["# Benchmark: scenarios not used during development", "",
-             "Generated by `python benchmark/run_benchmark.py` (see `benchmark/scenes.py`). "
-             "None of these scenarios existed while the thresholds were chosen, and no setting was changed "
-             "after seeing these results.", "",
+    cmd = "python benchmark/run_benchmark.py" + (" --fresh" if rnd is ROUNDS["fresh"] else "")
+    lines = [f"# {rnd['title']}", "",
+             f"Generated by `{cmd}` (see `benchmark/scenes.py`). None of these scenarios existed while the "
+             f"presence thresholds were chosen. {rnd['intro']}", "",
              f"{len(scns)} scenarios, {sum(f['mod_n'] for f in fams.values())} edited parts, "
              f"{sum(f['unmod_n'] for f in fams.values())} unedited part checks; wall time {wall / 60:.1f} min.", "",
              "| Scenario family | Runs | Expected for edited parts | Edited parts flagged | Exact verdict | "
@@ -242,9 +263,9 @@ def write_report(scns, outs, path_md, path_json, wall):
                      f"{pct(f['mod_exact'], f['mod_n'])} | {pct(f['unmod_presence_wrong'], f['unmod_n'])} | "
                      f"{pct(f['unmod_false_flag'], f['unmod_n'])} | {', '.join(meas) or '-'} |")
     lines += ["", "*Flagged* = reported ABSENT, MISPLACED or WRONG_SIZE, i.e. an operator would look at it. "
-              "*Exact* = the specific verdict in the third column. On the supplied photos the location check "
-              "reports CANNOT_JUDGE (see README), so a moved or resized part there can only be caught as "
-              "ABSENT at its CAD position or as WRONG_SIZE.", ""]
+              "*Exact* = the specific verdict in the third column. On the supplied photos the place / size check "
+              "can judge only part types that it measures precisely there (the washers, in some photos; see "
+              "README); other moved or resized parts can only be caught as ABSENT at their CAD position.", ""]
     lines += ["## Every miss and false alarm", ""]
     any_err = False
     for fam in FAMILY_TEXT:
@@ -259,7 +280,7 @@ def write_report(scns, outs, path_md, path_json, wall):
     lines += ["", "## Example outputs", ""]
     for scn in scns:
         if scn.get("example"):
-            lines.append(f"- `{scn['id']}`: [examples/{scn['id']}.jpg](examples/{scn['id']}.jpg)")
+            lines.append(f"- `{scn['id']}`: [{rnd['examples']}/{scn['id']}.jpg]({rnd['examples']}/{scn['id']}.jpg)")
     with open(path_md, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     with open(path_json, "w", encoding="utf-8") as fh:
@@ -274,21 +295,27 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--seeds", type=int, default=20)
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--fresh", action="store_true", help="run the fresh round instead of the main round")
     a = ap.parse_args()
-    shutil.rmtree(WORK, ignore_errors=True)
-    os.makedirs(WORK)
-    os.makedirs(EXAMPLES, exist_ok=True)
+    rnd = ROUNDS["fresh" if a.fresh else "main"]
+    work, examples = os.path.join(HERE, rnd["work"]), os.path.join(HERE, rnd["examples"])
+    shutil.rmtree(work, ignore_errors=True)
+    os.makedirs(work)
+    shutil.rmtree(examples, ignore_errors=True)
+    os.makedirs(examples)
     with open(os.path.join(a.data, "ground_truth.json"), encoding="utf-8") as fh:
         gt = {k: set(v) for k, v in json.load(fh).items() if not k.startswith("_")}
 
     t0 = time.time()
     print("building scenarios ...", flush=True)
-    scns = photo_scenarios(a.data, gt, a.quick) + synthetic_scenarios(2 if a.quick else a.seeds)
+    scns = (photo_scenarios(a.data, gt, a.quick, rnd, work)
+            + synthetic_scenarios(2 if a.quick else a.seeds, rnd["seed0"], work))
     seen = set()
     for s in scns:   # one example image per family
         if s["family"] not in seen:
             seen.add(s["family"])
-            s["example"] = s["family"] != "photo_degrade" or s["kind"] == "darker"
+            s["example"] = True
+        s["example_dir"] = examples
     print(f"{len(scns)} scenarios, running on {a.jobs} processes ...", flush=True)
     with Pool(a.jobs) as pool:
         outs = []
@@ -296,12 +323,12 @@ def main() -> int:
             outs.append(o)
             if i % 10 == 0 or i == len(scns):
                 print(f"  {i}/{len(scns)}", flush=True)
-    fams = write_report(scns, outs, os.path.join(HERE, "RESULTS.md"), os.path.join(HERE, "results.json"),
-                        time.time() - t0)
+    fams = write_report(scns, outs, os.path.join(HERE, rnd["md"]), os.path.join(HERE, rnd["json"]),
+                        time.time() - t0, rnd)
     for fam, f in fams.items():
         print(f"{fam:24s} edited flagged {f['mod_flagged']}/{f['mod_n']}  exact {f['mod_exact']}/{f['mod_n']}  "
               f"unedited wrong {f['unmod_presence_wrong']}/{f['unmod_n']}  false flags {f['unmod_false_flag']}")
-    print(f"done in {(time.time() - t0) / 60:.1f} min -> benchmark/RESULTS.md")
+    print(f"done in {(time.time() - t0) / 60:.1f} min -> benchmark/{rnd['md']}")
     return 0
 
 

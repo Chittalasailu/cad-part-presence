@@ -170,6 +170,12 @@ def _rotational_similarity(mask, bbox, centroid, angle_deg) -> float:
     return float(np.logical_and(a, rot).sum() / union) if union else 0.0
 
 
+def _filled_area(mask: np.ndarray) -> float:
+    """Area of the convex hull of the mask: the part's footprint with holes and occluded gaps filled."""
+    pts = cv2.findNonZero(mask.astype(np.uint8))
+    return float(cv2.contourArea(cv2.convexHull(pts))) if pts is not None else 0.0
+
+
 def _occlusion_relations(geoms: Dict[int, PartGeometry], label_work: np.ndarray) -> None:
     """Q is a child of P when Q sits on top of P: most of Q's outer ring lies on P.
 
@@ -177,6 +183,9 @@ def _occlusion_relations(geoms: Dict[int, PartGeometry], label_work: np.ndarray)
     occludes the parent), so it is used as evidence for the child only.
     """
     ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    # Compare footprints (convex hulls): a washer mostly hidden by its nut
+    # shows less visible area than the nut, but its footprint is larger.
+    footprint = {v: _filled_area(g.mask) for v, g in geoms.items() if g.visible}
     for q, gq in geoms.items():
         if not gq.visible:
             continue
@@ -188,7 +197,7 @@ def _occlusion_relations(geoms: Dict[int, PartGeometry], label_work: np.ndarray)
         bc = np.bincount(vals)
         p = int(np.argmax(bc))
         if p != 0 and p != q and bc[p] >= 0.5 * vals.size and geoms.get(p) is not None \
-                and geoms[p].visible and geoms[p].area > gq.area:
+                and geoms[p].visible and footprint[p] > footprint[q]:
             gq.parents.append(p)
             geoms[p].children.append(q)
 

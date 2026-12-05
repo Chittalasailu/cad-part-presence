@@ -132,3 +132,16 @@ def test_moved_part_offset_is_measured(tmp_path_factory):
     applied = np.hypot(*info["applied"]["offset_cad_px"])
     for v in info["modified"]:
         assert abs(np.hypot(*parts[v].offset_px) - applied) < 0.15 * applied, (parts[v].offset_px, applied)
+
+
+def test_missing_nut_is_found_in_a_blurred_photo(scene):
+    blurred = cv2.GaussianBlur(cv2.imread(str(scene / "s_Real.png")), (0, 0), 4.0)
+    imwrite(str(scene / "s_blur_Real.png"), blurred)
+    res, _ = PresenceDetector(Config(work_max_dim=1400)).detect(
+        str(scene / "s_blur_Real.png"), str(scene / "s_CAD.png"),
+        str(scene / "s_Mask.png"), str(scene / "s_PartNamesToPixelMap.json"))
+    assert res.registration["blur_px"] > 2.5, res.registration
+    status = {p.value: p.status for p in res.parts}
+    assert status[4] == ABSENT, res.parts
+    for v in (1, 2, 3, 5, 6):
+        assert status[v] == PRESENT, [p for p in res.parts if p.value == v]

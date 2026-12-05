@@ -29,6 +29,26 @@ def _place(p) -> str:
     return ""
 
 
+def _place_note(pl: dict) -> str:
+    """Which part types the place / size check could judge in this photo, and why not the others."""
+    tol = 100 * pl["position_tol"]
+    rows = []
+    for t, d in (pl.get("by_type") or {}).items():
+        lu = d.get("location_uncertainty")
+        if lu is None:
+            rows.append(f"{html.escape(t)}: {d['parts']} measured cop{'y' if d['parts'] == 1 else 'ies'}, "
+                        f"too few to estimate the uncertainty")
+        else:
+            rows.append(f"{html.escape(t)}: located to &plusmn;{100 * lu:.0f} % of part size"
+                        + (" (judged)" if lu <= pl["position_tol"] else f" (above the {tol:.0f} % tolerance)"))
+    head = ("Place / size check: judged for " + ", ".join(html.escape(t) for t in pl["judged_types"])
+            if pl.get("location_judgeable") else "Place / size check: cannot judge in this photo")
+    why = (" Parts of a type are judged only when three or more copies were measured and, predicted from the "
+           "other parts, they land within the tolerance; otherwise the CAD view and the photo's viewpoint differ "
+           "too much for that type.")
+    return f"<div class='warn'>{head}.{why}<br>" + "<br>".join(rows) + "</div>"
+
+
 def write_json(result: ImageResult, path: str) -> None:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(result.to_dict(), f, indent=2)
@@ -101,10 +121,10 @@ def write_html(entries, path: str, title: str = "CAD vs real part presence check
         if not pl:
             place = "off"
         elif pl.get("location_judgeable"):
-            place = f"{ps['MISPLACED']} misplaced, {ps['WRONG_SIZE']} wrong size"
+            place = (f"{ps['MISPLACED']} misplaced, {ps['WRONG_SIZE']} wrong size, {ps['OK']} ok"
+                     + (f", {ps['CANNOT_JUDGE']} cannot judge" if ps['CANNOT_JUDGE'] else ""))
         else:
-            unc = pl.get("location_uncertainty")
-            place = "cannot judge" + (f" (uncertainty &plusmn;{100 * unc:.0f} % of part size)" if unc else "")
+            place = "cannot judge"
         out.append(f"<tr><td>{esc(e['case'])}</td><td>{esc(e['image'])}</td>"
                    f"<td>{s[PRESENT]}</td><td>{s[ABSENT]}</td><td>{s[NOT_VISIBLE]}</td>"
                    f"<td style='text-align:left'>{missing}</td><td>{place}</td></tr>")
@@ -147,11 +167,8 @@ def write_html(entries, path: str, title: str = "CAD vs real part presence check
                        f"<img src='{_src(f['panel'])}' alt='{esc('Panel: CAD and photo side by side - ' + label, quote=True)}' "
                        f"loading='lazy'></details>")
         pl = (r.registration or {}).get("placement")
-        if pl and not pl.get("location_judgeable"):
-            out.append(f"<div class='warn'>Place / size check: cannot judge in this photo. After alignment, "
-                       f"correctly fitted parts still scatter by up to &plusmn;{100 * (pl.get('location_uncertainty') or 0):.0f} % "
-                       f"of their size around their CAD positions (the CAD view is not from the photo's exact "
-                       f"viewpoint), which is more than the {100 * pl['position_tol']:.0f} % tolerance.</div>")
+        if pl:
+            out.append(_place_note(pl))
         out.append("<table><tr><th>#</th><th>Part name (JSON)</th><th>Status</th><th>Confidence</th>"
                    "<th>Outline score</th><th>Appearance z</th><th>Why</th><th>Place / size</th></tr>")
         for p in sorted(r.parts, key=lambda q: (_rank(q), q.value)):

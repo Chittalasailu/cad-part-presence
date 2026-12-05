@@ -27,7 +27,7 @@ def main() -> int:
     with open(a.gt, encoding="utf-8") as f:
         gt = {k: set(v) for k, v in json.load(f).items() if not k.startswith("_")}
 
-    tp = tn = fp = fn = nv = pfa = pcj = 0
+    tp = tn = fp = fn = nv = pfa = pcj = pok = 0
     scored = []   # (outline_score, appearance_z, truly_absent) for the sensitivity sweep
     for key, missing in gt.items():
         case, img = key.split("/")
@@ -51,6 +51,7 @@ def main() -> int:
                 pfa += 1
                 errs.append(f"#{p['value']} {p['name']}: placement {p['placement']}, it is where the CAD puts it")
             pcj += p.get("placement") == "CANNOT_JUDGE"
+            pok += p.get("placement") == "OK"
             if truth_absent and pred_absent:
                 tp += 1
             elif not truth_absent and not pred_absent:
@@ -66,7 +67,7 @@ def main() -> int:
     n = tp + tn + fp + fn
     print(f"\nJudged parts: {n}   correct: {tp + tn}   accuracy: {(tp + tn) / max(n, 1):.3f}")
     print(f"Missing parts found: {tp}/{tp + fn}   false alarms: {fp}   hidden in CAD view (not judged): {nv}")
-    print(f"Placement false alarms: {pfa}   placement CANNOT_JUDGE: {pcj}")
+    print(f"Placement: false alarms {pfa}   OK {pok}   CANNOT_JUDGE {pcj}")
     sensitivity(scored)
     return 0 if fp + fn + pfa == 0 else 1
 
