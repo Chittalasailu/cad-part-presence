@@ -2,7 +2,7 @@
 
     python benchmark/run_benchmark.py              # main round, about 25 minutes on 6 cores
     python benchmark/run_benchmark.py --fresh      # fresh round: new seeds, degradations and edit sizes
-    python benchmark/run_benchmark.py --quick      # a few scenarios per family
+    python benchmark/run_benchmark.py --quick      # a few scenarios per family, written to benchmark/quick/
 
 The main round writes benchmark/RESULTS.md, results.json and examples/; the
 fresh round RESULTS_fresh.md, results_fresh.json and examples_fresh/.
@@ -280,7 +280,8 @@ def write_report(scns, outs, path_md, path_json, wall, rnd):
     lines += ["", "## Example outputs", ""]
     for scn in scns:
         if scn.get("example"):
-            lines.append(f"- `{scn['id']}`: [{rnd['examples']}/{scn['id']}.jpg]({rnd['examples']}/{scn['id']}.jpg)")
+            ex = os.path.basename(rnd["examples"])   # relative to the report's own folder
+            lines.append(f"- `{scn['id']}`: [{ex}/{scn['id']}.jpg]({ex}/{scn['id']}.jpg)")
     with open(path_md, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     with open(path_json, "w", encoding="utf-8") as fh:
@@ -298,6 +299,9 @@ def main() -> int:
     ap.add_argument("--fresh", action="store_true", help="run the fresh round instead of the main round")
     a = ap.parse_args()
     rnd = ROUNDS["fresh" if a.fresh else "main"]
+    if a.quick:   # a smoke run: never overwrite the committed results of a full round
+        rnd = dict(rnd, **{k: "quick/" + rnd[k] for k in ("md", "json", "examples", "work")})
+        os.makedirs(os.path.join(HERE, "quick"), exist_ok=True)
     work, examples = os.path.join(HERE, rnd["work"]), os.path.join(HERE, rnd["examples"])
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)

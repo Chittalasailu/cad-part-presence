@@ -6,6 +6,18 @@ Given a photo of a physical assembly, a render of its CAD model from the same vi
 - **Problem 2 (architecture for location and dimension checks):** [docs/Problem2_Architecture.md](docs/Problem2_Architecture.md), plus a working single-photo prototype of its location and size checks ([part_presence/placement.py](part_presence/placement.py), see [below](#problem-2-prototype-location-and-size)).
 - **Evaluation beyond the supplied cases:** a benchmark of scenarios that did not exist while the method was developed ([benchmark/RESULTS.md](benchmark/RESULTS.md)).
 
+## At a glance (for a reviewer)
+
+| | |
+|---|---|
+| **Run it** | `pip install -r requirements.txt` then `python run.py` (outputs in `outputs/`, open `outputs/report.html`) |
+| **Check it** | `python evaluate.py` (supplied data vs ground truth), `python -m pytest -q` (29 tests), `python benchmark/run_benchmark.py --quick` (about 4 min, written to `benchmark/quick/` so the committed results stay untouched) |
+| **Automated** | every push runs lint, tests, the supplied-data evaluation and a short benchmark on Python 3.9 and 3.12 ([.github/workflows/tests.yml](.github/workflows/tests.yml)) |
+| **Supplied photos** | 64/64 part decisions correct, 5/5 missing parts found, 0 false alarms (thresholds tuned on these photos) |
+| **Fresh held-out round** | synthetic: 80/80 moves, 73/80 resizes, 0 false flags in 1,600 untouched parts; photo edits: 19/22 removed parts found, 17/512 wrong under heavy degradations ([RESULTS_fresh.md](benchmark/RESULTS_fresh.md)) |
+| **Known limits** | missing bolts can read as present under strong defocus, motion blur or JPEG q15; moved parts in real photos are not caught (0/3); nuts and bolts on the supplied photos are reported *cannot judge* for place/size because the CAD view does not match the camera closely enough |
+| **What would close the gap** | a CAD render from the measured camera pose (or the 3D model), and real photos with parts missing or moved on purpose |
+
 ## Results on the supplied data
 
 | Case / image | What was changed in the photo | Detected as absent | Correct |

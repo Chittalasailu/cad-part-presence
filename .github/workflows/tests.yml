@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: System libraries for OpenCV
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+      - name: Install
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint
+        run: python -m pyflakes run.py evaluate.py part_presence tests benchmark
+      - name: Tests (input checks, synthetic scenes, units, supplied photos)
+        run: python -m pytest -q
+      - name: Reproduce the results on the supplied data
+        run: |
+          python run.py --data data --out ci_outputs
+          python evaluate.py --out ci_outputs
+      - name: Short benchmark run
+        run: python benchmark/run_benchmark.py --quick --jobs 2
