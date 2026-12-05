@@ -20,6 +20,12 @@ Pipeline (per real image)
        otherwise                                         -> PRESENT
      Parts with no usable pixels in the CAD mask for this view are
      NOT_VISIBLE: a single photo cannot confirm them either way.
+  7. Confidence: an outline score is a fraction of outline points, so it is
+     measured with sampling error. Neighbouring points are not independent:
+     the edge tolerance and the photo's blur make them agree over a few px,
+     so a blurred photo has fewer independent samples per outline and a
+     wider error. A decision whose score lies within band_k standard errors
+     of the threshold (and at least `margin`) is reported as low confidence.
 """
 from __future__ import annotations
 
@@ -56,7 +62,8 @@ class Config:
     outline_threshold: float = 0.30  # cue A: minimum outline score for PRESENT
     outline_strong: float = 0.70     # cue A this high overrides an appearance outlier
     appearance_z: float = 3.0        # cue B: robust z-score that marks a sibling outlier
-    margin: float = 0.08             # outline scores within this of the threshold are low confidence
+    margin: float = 0.08             # outline scores within this of the threshold are low confidence...
+    band_k: float = 1.5              # ...or within this many standard errors of it (step 7 above)
     free_rotation_max_size: float = 0.08  # parts smaller than this (fraction of image) may be turned...
     free_rotation_min_symmetry: float = 0.75  # ...if they look alike when turned 30 deg (nuts, bolt heads)
     small_part_rotation_deg: float = 10.0  # rotation slack for other small parts (perspective differences)
@@ -84,6 +91,7 @@ class PartResult:
     confidence: str
     reason: str = ""
     outline_score: float | None = None    # cue A
+    score_se: float | None = None         # standard error of the outline score in this photo
     appearance_z: float | None = None     # cue B (None = no comparable siblings)
     appearance_peers: list | None = None
     visible_px_full: int = 0
@@ -231,7 +239,7 @@ class PresenceDetector:
                 feats[p.value], names[p.value], areas[p.value] = f, p.name, g.area
         appearance = sibling_outlier_scores(feats, names, areas, cfg.appearance_z)
 
-        results = [self._decide(p, geoms.get(p.value), evidence[p.value], appearance.get(p.value), s)
+        results = [self._decide(p, geoms.get(p.value), evidence[p.value], appearance.get(p.value), s, blur)
                    for p in parts]
         if cfg.check_placement:
             sharp = oriented_edge_stack(mag, theta, cfg.n_bins, 1)   # for measuring, not for finding
@@ -273,7 +281,14 @@ class PresenceDetector:
                            rots=rots, scales=(1.0,), DX=DX, DY=DY, ridge_min_px=cfg.ridge_min_px)
 
     # ------------------------------------------------------------- decision
-    def _decide(self, p: Part, g: PartGeometry | None, ev, app, s) -> PartResult:
+    def score_se(self, score: float, n_points: int, blur_px: float = 0.0) -> float:
+        """Standard error of an outline score: a fraction of n_points outline points, of which only
+        one in (edge window + 2 x blur sigma) px is independent of its neighbours."""
+        corr = 2 * self.cfg.edge_tol_px + 1 + 2.0 * blur_px
+        n_eff = max(4.0, n_points / corr)
+        return float(np.sqrt(max(score * (1.0 - score), 0.05) / n_eff))
+
+    def _decide(self, p: Part, g: PartGeometry | None, ev, app, s, blur_px: float = 0.0) -> PartResult:
         cfg = self.cfg
         if ev is None:
             raw = 0 if g is None else g.raw_pixels
@@ -283,9 +298,11 @@ class PresenceDetector:
 
         e = ev["score"]
         z = app["outlier_score"] if app and app.get("available") else None
+        se = self.score_se(e, len(g.points), blur_px)
+        band = max(cfg.margin, cfg.band_k * se)
         if e < cfg.outline_threshold:
             status, reason = ABSENT, "expected outline not found in the photo"
-            conf = "high" if e < cfg.outline_threshold - cfg.margin else "low"
+            conf = "high" if e < cfg.outline_threshold - band else "low"
         elif z is not None and z > cfg.appearance_z and e < cfg.outline_strong:
             status = ABSENT
             reason = (f"edges near the outline, but the region does not look like the other copies "
@@ -293,7 +310,7 @@ class PresenceDetector:
             conf = "high" if z > cfg.appearance_z + 1.0 else "low"
         else:
             status, reason = PRESENT, "outline found in the photo"
-            conf = "high" if e >= cfg.outline_threshold + cfg.margin else "low"
+            conf = "high" if e >= cfg.outline_threshold + band else "low"
             if z is not None:
                 if z > cfg.appearance_z:
                     reason += f"; looks different from its siblings (z={z:.1f})"
@@ -307,7 +324,7 @@ class PresenceDetector:
             reason += "; small in this view"
         return PartResult(
             name=p.name, value=p.value, status=status, confidence=conf, reason=reason,
-            outline_score=round(e, 3), appearance_z=None if z is None else round(z, 2),
+            outline_score=round(e, 3), score_se=round(se, 3), appearance_z=None if z is None else round(z, 2),
             appearance_peers=app.get("peers") if app else None,
             visible_px_full=int(round(g.area * inv * inv)), raw_px_full=g.raw_pixels,
             n_outline_pts=int(len(g.points)),

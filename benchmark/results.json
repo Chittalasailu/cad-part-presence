@@ -9,14 +9,18 @@
    "unmod_presence_wrong": 5,
    "unmod_false_flag": 2,
    "unmod_cannot_judge": 356,
+   "presence_n": 576,
+   "presence_wrong": 5,
+   "presence_wrong_confident": 2,
+   "presence_right_lowconf": 76,
    "errors": [
-    "photo_degrade__TestCase1_BG_00_TestImage__noise: #16 M8_nuts_3: unmodified, reported ABSENT/None",
+    "photo_degrade__TestCase1_BG_00_TestImage__noise: #16 M8_nuts_3: unmodified, reported ABSENT/None (low confidence)",
     "photo_degrade__TestCase1_BG_00_TestImage2__brighter: #10 large_washer_1: unmodified, reported PRESENT/WRONG_SIZE",
-    "photo_degrade__TestCase1_BG_00_TestImage2__noise: #16 M8_nuts_3: unmodified, reported ABSENT/None",
+    "photo_degrade__TestCase1_BG_00_TestImage2__noise: #16 M8_nuts_3: unmodified, reported ABSENT/None (low confidence)",
     "photo_degrade__TestCase1_BG_00_TestImage2__half_res: #10 large_washer_1: unmodified, reported PRESENT/WRONG_SIZE",
     "photo_degrade__TestCase1_BG_00_TestImage3__darker: #25 hex nut style 1 gradeab_iso-7_BRep_1.017: unmodified, reported PRESENT/CANNOT_JUDGE",
     "photo_degrade__TestCase1_BG_00_TestImage3__low_contrast: #25 hex nut style 1 gradeab_iso-7_BRep_1.017: unmodified, reported PRESENT/CANNOT_JUDGE",
-    "photo_degrade__TestCase1_BG_00_TestImage3__blur: #25 hex nut style 1 gradeab_iso-7_BRep_1.017: unmodified, reported PRESENT/CANNOT_JUDGE"
+    "photo_degrade__TestCase1_BG_00_TestImage3__blur: #25 hex nut style 1 gradeab_iso-7_BRep_1.017: unmodified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ]
   },
   "photo_remove": {
@@ -28,10 +32,14 @@
    "unmod_presence_wrong": 2,
    "unmod_false_flag": 2,
    "unmod_cannot_judge": 105,
+   "presence_n": 214,
+   "presence_wrong": 5,
+   "presence_wrong_confident": 3,
+   "presence_right_lowconf": 14,
    "errors": [
-    "photo_remove__TestCase1_part27__remove: #27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE",
+    "photo_remove__TestCase1_part27__remove: #27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_remove__TestCase2_part15__remove: #15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_remove__TestCase2_part15__remove: #30 Bolts_M8_2: unmodified, reported PRESENT/WRONG_SIZE",
+    "photo_remove__TestCase2_part15__remove: #30 Bolts_M8_2: unmodified, reported PRESENT/WRONG_SIZE (low confidence)",
     "photo_remove__TestCase2_part15__remove: #31 Bolts_M8_1: unmodified, reported PRESENT/WRONG_SIZE",
     "photo_remove__TestCase2_part19__remove: #19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE"
    ]
@@ -45,34 +53,38 @@
    "unmod_presence_wrong": 2,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 150,
+   "presence_n": 254,
+   "presence_wrong": 2,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 14,
    "errors": [
     "photo_resize__TestCase1_part6__resize_0.80: #26 hex nut style 1 gradeab_iso-7_BRep_1.018: modified, reported PRESENT/CANNOT_JUDGE",
     "photo_resize__TestCase1_part6__resize_1.25: #26 hex nut style 1 gradeab_iso-7_BRep_1.018: modified, reported PRESENT/CANNOT_JUDGE",
     "photo_resize__TestCase1_part7__resize_0.80: #25 hex nut style 1 gradeab_iso-7_BRep_1.017: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase1_part7__resize_1.25: #7 large_washer_4: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase1_part7__resize_1.25: #16 M8_nuts_3: unmodified, reported ABSENT/None",
+    "photo_resize__TestCase1_part7__resize_1.25: #7 large_washer_4: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "photo_resize__TestCase1_part7__resize_1.25: #16 M8_nuts_3: unmodified, reported ABSENT/None (low confidence)",
     "photo_resize__TestCase1_part7__resize_1.25: #25 hex nut style 1 gradeab_iso-7_BRep_1.017: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase1_part8__resize_0.80: #16 M8_nuts_3: unmodified, reported ABSENT/None",
+    "photo_resize__TestCase1_part8__resize_0.80: #16 M8_nuts_3: unmodified, reported ABSENT/None (low confidence)",
     "photo_resize__TestCase1_part8__resize_0.80: #22 hex nut style 1 gradeab_iso-7_BRep_1.019: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase1_part8__resize_1.25: #8 large_washer_3: modified, reported PRESENT/CANNOT_JUDGE",
+    "photo_resize__TestCase1_part8__resize_1.25: #8 large_washer_3: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_resize__TestCase1_part8__resize_1.25: #22 hex nut style 1 gradeab_iso-7_BRep_1.019: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase1_part9__resize_0.80: #23 hex nut style 1 gradeab_iso-7_BRep_1.020: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase1_part9__resize_1.25: #23 hex nut style 1 gradeab_iso-7_BRep_1.020: modified, reported PRESENT/CANNOT_JUDGE",
+    "photo_resize__TestCase1_part9__resize_0.80: #23 hex nut style 1 gradeab_iso-7_BRep_1.020: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "photo_resize__TestCase1_part9__resize_1.25: #23 hex nut style 1 gradeab_iso-7_BRep_1.020: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_resize__TestCase1_part10__resize_0.80: #10 large_washer_1: modified, reported PRESENT/CANNOT_JUDGE",
     "photo_resize__TestCase1_part10__resize_0.80: #24 hex nut style 1 gradeab_iso-7_BRep_1.021: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase1_part10__resize_1.25: #24 hex nut style 1 gradeab_iso-7_BRep_1.021: modified, reported PRESENT/CANNOT_JUDGE",
+    "photo_resize__TestCase1_part10__resize_1.25: #24 hex nut style 1 gradeab_iso-7_BRep_1.021: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_resize__TestCase1_part16__resize_0.80: #16 M8_nuts_3: modified, reported PRESENT/CANNOT_JUDGE",
     "photo_resize__TestCase1_part27__resize_0.80: #27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE",
     "photo_resize__TestCase1_part27__resize_1.25: #27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE",
     "photo_resize__TestCase1_part32__resize_0.80: #32 hex nut style 1 gradeab_iso-7_BRep_1.028: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase1_part32__resize_1.25: #32 hex nut style 1 gradeab_iso-7_BRep_1.028: modified, reported PRESENT/CANNOT_JUDGE",
+    "photo_resize__TestCase1_part32__resize_1.25: #32 hex nut style 1 gradeab_iso-7_BRep_1.028: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_resize__TestCase2_part15__resize_0.80: #15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase2_part15__resize_1.25: #15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE",
+    "photo_resize__TestCase2_part15__resize_1.25: #15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_resize__TestCase2_part19__resize_0.80: #19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE",
     "photo_resize__TestCase2_part19__resize_1.25: #19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase2_part28__resize_0.80: #28 Bolts_M8_4: modified, reported PRESENT/CANNOT_JUDGE",
+    "photo_resize__TestCase2_part28__resize_0.80: #28 Bolts_M8_4: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_resize__TestCase2_part28__resize_1.25: #28 Bolts_M8_4: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_resize__TestCase2_part29__resize_0.80: #29 Bolts_M8_3: modified, reported PRESENT/CANNOT_JUDGE",
+    "photo_resize__TestCase2_part29__resize_0.80: #29 Bolts_M8_3: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_resize__TestCase2_part29__resize_1.25: #29 Bolts_M8_3: modified, reported PRESENT/CANNOT_JUDGE"
    ]
   },
@@ -85,14 +97,18 @@
    "unmod_presence_wrong": 4,
    "unmod_false_flag": 1,
    "unmod_cannot_judge": 16,
+   "presence_n": 27,
+   "presence_wrong": 4,
+   "presence_wrong_confident": 1,
+   "presence_right_lowconf": 1,
    "errors": [
     "photo_move__TestCase1_part27__move: #27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_move__TestCase2_part15__move: #15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_move__TestCase2_part15__move: #30 Bolts_M8_2: unmodified, reported PRESENT/CANNOT_JUDGE",
+    "photo_move__TestCase2_part15__move: #15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "photo_move__TestCase2_part15__move: #30 Bolts_M8_2: unmodified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "photo_move__TestCase2_part15__move: #31 Bolts_M8_1: unmodified, reported PRESENT/MISPLACED",
-    "photo_move__TestCase2_part19__move: #19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE",
-    "photo_move__TestCase2_part19__move: #30 Bolts_M8_2: unmodified, reported PRESENT/CANNOT_JUDGE",
-    "photo_move__TestCase2_part19__move: #31 Bolts_M8_1: unmodified, reported PRESENT/CANNOT_JUDGE"
+    "photo_move__TestCase2_part19__move: #19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "photo_move__TestCase2_part19__move: #30 Bolts_M8_2: unmodified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "photo_move__TestCase2_part19__move: #31 Bolts_M8_1: unmodified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ]
   },
   "synthetic_none": {
@@ -104,6 +120,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 260,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 124,
    "errors": []
   },
   "synthetic_remove": {
@@ -115,6 +135,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 260,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 124,
    "errors": []
   },
   "synthetic_move_small": {
@@ -126,6 +150,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 220,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 104,
    "errors": []
   },
   "synthetic_move_large": {
@@ -137,6 +165,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 220,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 103,
    "errors": []
   },
   "synthetic_resize": {
@@ -148,12 +180,16 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 440,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 208,
    "errors": [
     "synthetic__seed104__resize_0.80: #12 hex_nut_5: modified, reported PRESENT/OK",
-    "synthetic__seed109__resize_1.20: #10 hex_nut_3: modified, reported PRESENT/OK",
+    "synthetic__seed109__resize_1.20: #10 hex_nut_3: modified, reported PRESENT/OK (low confidence)",
     "synthetic__seed115__resize_0.80: #8 hex_nut_1: modified, reported PRESENT/OK",
-    "synthetic__seed117__resize_1.20: #8 hex_nut_1: modified, reported PRESENT/OK",
-    "synthetic__seed119__resize_1.20: #11 hex_nut_4: modified, reported PRESENT/OK"
+    "synthetic__seed117__resize_1.20: #8 hex_nut_1: modified, reported PRESENT/OK (low confidence)",
+    "synthetic__seed119__resize_1.20: #11 hex_nut_4: modified, reported PRESENT/OK (low confidence)"
    ]
   },
   "synthetic_nut": {
@@ -165,9 +201,13 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 240,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 105,
    "errors": [
-    "synthetic__seed110__nut_0.80: #9 hex_nut_2: modified, reported PRESENT/OK",
-    "synthetic__seed113__nut_0.80: #9 hex_nut_2: modified, reported PRESENT/OK",
+    "synthetic__seed110__nut_0.80: #9 hex_nut_2: modified, reported PRESENT/OK (low confidence)",
+    "synthetic__seed113__nut_0.80: #9 hex_nut_2: modified, reported PRESENT/OK (low confidence)",
     "synthetic__seed115__nut_0.80: #8 hex_nut_1: modified, reported PRESENT/OK"
    ]
   }
@@ -183,6 +223,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -242,6 +286,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -301,6 +349,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -360,6 +412,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -419,6 +475,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 13,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 8,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -476,6 +536,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -535,6 +599,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -594,6 +662,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 3,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -653,6 +725,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -712,6 +788,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -771,6 +851,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 2,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -830,6 +914,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -889,6 +977,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -948,6 +1040,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 11,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -1005,8 +1101,12 @@
    "unmod_presence_wrong": 1,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 6,
+   "presence_n": 14,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
-    "#16 M8_nuts_3: unmodified, reported ABSENT/None"
+    "#16 M8_nuts_3: unmodified, reported ABSENT/None (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 10,
@@ -1060,6 +1160,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 3,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -1119,6 +1223,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 3,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -1178,6 +1286,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -1237,6 +1349,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 13,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -1294,6 +1410,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 1,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
     "#10 large_washer_1: unmodified, reported PRESENT/WRONG_SIZE"
    ],
@@ -1355,6 +1475,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 13,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -1412,6 +1536,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 13,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -1469,6 +1597,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 13,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 8,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -1526,8 +1658,12 @@
    "unmod_presence_wrong": 1,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 12,
+   "presence_n": 14,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
-    "#16 M8_nuts_3: unmodified, reported ABSENT/None"
+    "#16 M8_nuts_3: unmodified, reported ABSENT/None (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 12,
@@ -1579,6 +1715,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 13,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -1636,6 +1776,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 1,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 3,
    "errors": [
     "#10 large_washer_1: unmodified, reported PRESENT/WRONG_SIZE"
    ],
@@ -1697,6 +1841,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 13,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 13,
@@ -1754,6 +1902,10 @@
    "unmod_presence_wrong": 1,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 1,
+   "presence_right_lowconf": 0,
    "errors": [
     "#25 hex nut style 1 gradeab_iso-7_BRep_1.017: unmodified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -1815,6 +1967,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -1874,6 +2030,10 @@
    "unmod_presence_wrong": 1,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 8,
+   "presence_n": 14,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 1,
+   "presence_right_lowconf": 0,
    "errors": [
     "#25 hex nut style 1 gradeab_iso-7_BRep_1.017: unmodified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -1935,6 +2095,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 2,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -1994,8 +2158,12 @@
    "unmod_presence_wrong": 1,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 13,
+   "presence_n": 14,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 7,
    "errors": [
-    "#25 hex nut style 1 gradeab_iso-7_BRep_1.017: unmodified, reported PRESENT/CANNOT_JUDGE"
+    "#25 hex nut style 1 gradeab_iso-7_BRep_1.017: unmodified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 13,
@@ -2053,6 +2221,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 2,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -2112,6 +2284,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -2171,6 +2347,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 4,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -2230,6 +2410,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 2,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -2289,6 +2473,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2334,6 +2522,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2379,6 +2571,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2424,6 +2620,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2469,6 +2669,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 3,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2514,6 +2718,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2559,6 +2767,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 2,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2604,6 +2816,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 3,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2649,6 +2865,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 4,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 4,
@@ -2694,6 +2914,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 11,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 3,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -2751,6 +2975,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 11,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
     "#26 hex nut style 1 gradeab_iso-7_BRep_1.018: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -2810,6 +3038,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
     "#26 hex nut style 1 gradeab_iso-7_BRep_1.018: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -2871,6 +3103,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -2930,6 +3166,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#25 hex nut style 1 gradeab_iso-7_BRep_1.017: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -2991,9 +3231,13 @@
    "unmod_presence_wrong": 1,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 10,
+   "presence_n": 12,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
-    "#7 large_washer_4: modified, reported PRESENT/CANNOT_JUDGE",
-    "#16 M8_nuts_3: unmodified, reported ABSENT/None",
+    "#7 large_washer_4: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "#16 M8_nuts_3: unmodified, reported ABSENT/None (low confidence)",
     "#25 hex nut style 1 gradeab_iso-7_BRep_1.017: modified, reported PRESENT/CANNOT_JUDGE"
    ],
    "placement_model": {
@@ -3046,6 +3290,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -3105,8 +3353,12 @@
    "unmod_presence_wrong": 1,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 6,
+   "presence_n": 12,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
-    "#16 M8_nuts_3: unmodified, reported ABSENT/None",
+    "#16 M8_nuts_3: unmodified, reported ABSENT/None (low confidence)",
     "#22 hex nut style 1 gradeab_iso-7_BRep_1.019: modified, reported PRESENT/CANNOT_JUDGE"
    ],
    "placement_model": {
@@ -3161,8 +3413,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 11,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
-    "#8 large_washer_3: modified, reported PRESENT/CANNOT_JUDGE",
+    "#8 large_washer_3: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "#22 hex nut style 1 gradeab_iso-7_BRep_1.019: modified, reported PRESENT/CANNOT_JUDGE"
    ],
    "placement_model": {
@@ -3221,6 +3477,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -3280,8 +3540,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
-    "#23 hex nut style 1 gradeab_iso-7_BRep_1.020: modified, reported PRESENT/CANNOT_JUDGE"
+    "#23 hex nut style 1 gradeab_iso-7_BRep_1.020: modified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 13,
@@ -3341,8 +3605,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
-    "#23 hex nut style 1 gradeab_iso-7_BRep_1.020: modified, reported PRESENT/CANNOT_JUDGE"
+    "#23 hex nut style 1 gradeab_iso-7_BRep_1.020: modified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 13,
@@ -3402,6 +3670,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -3461,6 +3733,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 11,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#10 large_washer_1: modified, reported PRESENT/CANNOT_JUDGE",
     "#24 hex nut style 1 gradeab_iso-7_BRep_1.021: modified, reported PRESENT/CANNOT_JUDGE"
@@ -3523,8 +3799,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
-    "#24 hex nut style 1 gradeab_iso-7_BRep_1.021: modified, reported PRESENT/CANNOT_JUDGE"
+    "#24 hex nut style 1 gradeab_iso-7_BRep_1.021: modified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 13,
@@ -3584,6 +3864,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -3637,6 +3921,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
     "#16 M8_nuts_3: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -3698,6 +3986,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -3751,6 +4043,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -3810,6 +4106,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -3869,6 +4169,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -3928,6 +4232,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -3987,6 +4295,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -4046,8 +4358,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
-    "#27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE"
+    "#27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 13,
@@ -4107,6 +4423,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4168,6 +4488,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
     "#27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4229,6 +4553,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
     "#27 hex nut style 1 gradeab_iso-7_BRep_1.003: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4290,6 +4618,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 14,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 2,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -4349,6 +4681,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#32 hex nut style 1 gradeab_iso-7_BRep_1.028: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4410,8 +4746,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 7,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
-    "#32 hex nut style 1 gradeab_iso-7_BRep_1.028: modified, reported PRESENT/CANNOT_JUDGE"
+    "#32 hex nut style 1 gradeab_iso-7_BRep_1.028: modified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 13,
@@ -4471,9 +4811,13 @@
    "unmod_presence_wrong": 2,
    "unmod_false_flag": 2,
    "unmod_cannot_judge": 1,
+   "presence_n": 8,
+   "presence_wrong": 3,
+   "presence_wrong_confident": 2,
+   "presence_right_lowconf": 0,
    "errors": [
     "#15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE",
-    "#30 Bolts_M8_2: unmodified, reported PRESENT/WRONG_SIZE",
+    "#30 Bolts_M8_2: unmodified, reported PRESENT/WRONG_SIZE (low confidence)",
     "#31 Bolts_M8_1: unmodified, reported PRESENT/WRONG_SIZE"
    ],
    "placement_model": {
@@ -4522,9 +4866,13 @@
    "unmod_presence_wrong": 2,
    "unmod_false_flag": 1,
    "unmod_cannot_judge": 4,
+   "presence_n": 7,
+   "presence_wrong": 2,
+   "presence_wrong_confident": 1,
+   "presence_right_lowconf": 0,
    "errors": [
-    "#15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE",
-    "#30 Bolts_M8_2: unmodified, reported PRESENT/CANNOT_JUDGE",
+    "#15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "#30 Bolts_M8_2: unmodified, reported PRESENT/CANNOT_JUDGE (low confidence)",
     "#31 Bolts_M8_1: unmodified, reported PRESENT/MISPLACED"
    ],
    "placement_model": {
@@ -4573,6 +4921,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 7,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4620,8 +4972,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 7,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
-    "#15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE"
+    "#15 Bolts_M10_5: modified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 4,
@@ -4667,6 +5023,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 8,
+   "presence_wrong": 1,
+   "presence_wrong_confident": 1,
+   "presence_right_lowconf": 1,
    "errors": [
     "#19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4714,10 +5074,14 @@
    "unmod_presence_wrong": 2,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 5,
+   "presence_n": 7,
+   "presence_wrong": 2,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 0,
    "errors": [
-    "#19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE",
-    "#30 Bolts_M8_2: unmodified, reported PRESENT/CANNOT_JUDGE",
-    "#31 Bolts_M8_1: unmodified, reported PRESENT/CANNOT_JUDGE"
+    "#19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "#30 Bolts_M8_2: unmodified, reported PRESENT/CANNOT_JUDGE (low confidence)",
+    "#31 Bolts_M8_1: unmodified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 6,
@@ -4763,6 +5127,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 7,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4810,6 +5178,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 7,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#19 Bolts_M10_1: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4857,6 +5229,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 3,
@@ -4902,8 +5278,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 7,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
-    "#28 Bolts_M8_4: modified, reported PRESENT/CANNOT_JUDGE"
+    "#28 Bolts_M8_4: modified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 4,
@@ -4949,6 +5329,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 7,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#28 Bolts_M8_4: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -4996,6 +5380,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 8,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [],
    "placement_model": {
     "parts_measured": 3,
@@ -5041,8 +5429,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 7,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 2,
    "errors": [
-    "#29 Bolts_M8_3: modified, reported PRESENT/CANNOT_JUDGE"
+    "#29 Bolts_M8_3: modified, reported PRESENT/CANNOT_JUDGE (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 4,
@@ -5088,6 +5480,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 3,
+   "presence_n": 7,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 1,
    "errors": [
     "#29 Bolts_M8_3: modified, reported PRESENT/CANNOT_JUDGE"
    ],
@@ -5135,6 +5531,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5190,6 +5590,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -5245,6 +5649,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5300,6 +5708,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5355,6 +5767,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5410,6 +5826,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -5465,6 +5885,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5520,6 +5944,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5575,6 +6003,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -5630,6 +6062,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5685,6 +6121,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5740,6 +6180,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5795,6 +6239,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5850,6 +6298,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5905,6 +6357,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -5960,6 +6416,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -6015,6 +6475,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6070,6 +6534,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6125,6 +6593,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6180,6 +6652,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6235,6 +6711,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6290,6 +6770,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6345,6 +6829,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -6400,6 +6888,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6455,6 +6947,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6510,6 +7006,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6565,6 +7065,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6620,6 +7124,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6675,6 +7183,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6730,6 +7242,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -6785,6 +7301,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6840,6 +7360,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -6895,6 +7419,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [
     "#12 hex_nut_5: modified, reported PRESENT/OK"
    ],
@@ -6952,6 +7480,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7007,6 +7539,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7062,6 +7598,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7117,6 +7657,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -7172,6 +7716,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7227,6 +7775,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7282,6 +7834,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7337,6 +7893,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -7392,6 +7952,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7447,6 +8011,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7502,6 +8070,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -7557,6 +8129,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7612,6 +8188,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7667,6 +8247,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7722,6 +8306,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7777,6 +8365,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7832,6 +8424,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7887,6 +8483,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -7941,6 +8541,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -7995,6 +8599,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8049,6 +8657,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8104,6 +8716,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8159,6 +8775,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8214,6 +8834,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8269,6 +8893,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -8324,6 +8952,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8379,6 +9011,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8434,6 +9070,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8489,6 +9129,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8544,6 +9188,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8599,6 +9247,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8654,6 +9306,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -8709,6 +9365,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8764,6 +9424,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8819,6 +9483,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8874,8 +9542,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [
-    "#10 hex_nut_3: modified, reported PRESENT/OK"
+    "#10 hex_nut_3: modified, reported PRESENT/OK (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 12,
@@ -8931,6 +9603,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -8986,6 +9662,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9041,6 +9721,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -9096,6 +9780,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9150,6 +9838,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9205,6 +9897,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -9260,6 +9956,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9315,8 +10015,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [
-    "#9 hex_nut_2: modified, reported PRESENT/OK"
+    "#9 hex_nut_2: modified, reported PRESENT/OK (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 12,
@@ -9372,6 +10076,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9427,6 +10135,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -9482,6 +10194,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9537,6 +10253,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9592,6 +10312,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9647,6 +10371,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -9702,6 +10430,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9757,6 +10489,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9812,6 +10548,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -9867,6 +10607,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9922,6 +10666,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -9977,6 +10725,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10032,6 +10784,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10087,6 +10843,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10142,6 +10902,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 10,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10197,6 +10961,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 10,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -10252,6 +11020,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 9,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10307,6 +11079,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 8,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10362,6 +11138,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 9,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -10417,6 +11197,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 9,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10472,8 +11256,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 10,
    "errors": [
-    "#9 hex_nut_2: modified, reported PRESENT/OK"
+    "#9 hex_nut_2: modified, reported PRESENT/OK (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 12,
@@ -10529,6 +11317,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10584,6 +11376,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -10639,6 +11435,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10694,6 +11494,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10749,6 +11553,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -10804,6 +11612,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -10859,6 +11671,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10914,6 +11730,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -10969,6 +11789,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -11024,6 +11848,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11079,6 +11907,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11134,6 +11966,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [
     "#8 hex_nut_1: modified, reported PRESENT/OK"
    ],
@@ -11191,6 +12027,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -11246,6 +12086,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [
     "#8 hex_nut_1: modified, reported PRESENT/OK"
    ],
@@ -11303,6 +12147,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11358,6 +12206,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -11413,6 +12265,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11467,6 +12323,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11522,6 +12382,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11576,6 +12440,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11630,6 +12498,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11685,6 +12557,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11740,6 +12616,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -11795,6 +12675,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11849,6 +12733,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11904,6 +12792,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -11959,8 +12851,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [
-    "#8 hex_nut_1: modified, reported PRESENT/OK"
+    "#8 hex_nut_1: modified, reported PRESENT/OK (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 12,
@@ -12016,6 +12912,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12071,6 +12971,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12126,6 +13030,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -12181,6 +13089,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12236,6 +13148,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12291,6 +13207,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -12346,6 +13266,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 11,
@@ -12401,6 +13325,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12456,6 +13384,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12511,6 +13443,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 13,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 6,
    "errors": [],
    "placement_model": {
     "parts_measured": 10,
@@ -12566,6 +13502,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12621,6 +13561,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12676,6 +13620,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,
@@ -12731,8 +13679,12 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 11,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [
-    "#11 hex_nut_4: modified, reported PRESENT/OK"
+    "#11 hex_nut_4: modified, reported PRESENT/OK (low confidence)"
    ],
    "placement_model": {
     "parts_measured": 12,
@@ -12788,6 +13740,10 @@
    "unmod_presence_wrong": 0,
    "unmod_false_flag": 0,
    "unmod_cannot_judge": 0,
+   "presence_n": 12,
+   "presence_wrong": 0,
+   "presence_wrong_confident": 0,
+   "presence_right_lowconf": 5,
    "errors": [],
    "placement_model": {
     "parts_measured": 12,

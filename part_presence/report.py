@@ -13,6 +13,12 @@ _ORDER = {ABSENT: 0, PRESENT: 2, NOT_VISIBLE: 3}
 _FLAGS = ("MISPLACED", "WRONG_SIZE")
 
 
+def _score(p) -> str:
+    if p.outline_score is None:
+        return ""
+    return f"{p.outline_score:.2f}" + ("" if p.score_se is None else f" &plusmn; {p.score_se:.2f}")
+
+
 def _rank(p):
     return 1 if p.status == PRESENT and p.placement in _FLAGS else _ORDER[p.status]
 
@@ -58,13 +64,13 @@ def write_csv(rows: List[Tuple[str, str, ImageResult]], path: str) -> None:
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["case", "real_image", "pixel_value", "part_name", "status", "confidence",
-                    "outline_score", "appearance_z", "visible_px", "reason", "placement", "offset_dx_px",
+                    "outline_score", "outline_score_se", "appearance_z", "visible_px", "reason", "placement", "offset_dx_px",
                     "offset_dy_px", "offset_rel", "size_ratio", "placement_reason"])
         for case, img, r in rows:
             for p in r.parts:
                 off = p.offset_px or (None, None)
                 w.writerow([case, img, p.value, p.name, p.status, p.confidence, p.outline_score,
-                            p.appearance_z, p.visible_px_full, p.reason, p.placement, off[0], off[1],
+                            p.score_se, p.appearance_z, p.visible_px_full, p.reason, p.placement, off[0], off[1],
                             p.offset_rel, p.size_ratio, p.placement_reason])
 
 
@@ -170,12 +176,12 @@ def write_html(entries, path: str, title: str = "CAD vs real part presence check
         if pl:
             out.append(_place_note(pl))
         out.append("<table><tr><th>#</th><th>Part name (JSON)</th><th>Status</th><th>Confidence</th>"
-                   "<th>Outline score</th><th>Appearance z</th><th>Why</th><th>Place / size</th></tr>")
+                   "<th>Outline score (&plusmn; std. error)</th><th>Appearance z</th><th>Why</th><th>Place / size</th></tr>")
         for p in sorted(r.parts, key=lambda q: (_rank(q), q.value)):
             cls = p.status + (" FLAG" if p.placement in _FLAGS else "")
             out.append(f"<tr class='{cls}'><td>{p.value}</td><td>{esc(p.name)}</td>"
                        f"<td class='st'>{p.status.replace('_', ' ').lower()}</td><td>{esc(p.confidence)}</td>"
-                       f"<td>{'' if p.outline_score is None else p.outline_score}</td>"
+                       f"<td>{_score(p)}</td>"
                        f"<td>{'' if p.appearance_z is None else p.appearance_z}</td>"
                        f"<td>{esc(p.reason)}</td><td class='pl'>{esc(_place(p))}</td></tr>")
         out.append("</table></section>")

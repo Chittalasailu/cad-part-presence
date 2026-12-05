@@ -2,10 +2,12 @@
 
     python benchmark/run_benchmark.py              # main round, about 25 minutes on 6 cores
     python benchmark/run_benchmark.py --fresh      # fresh round: new seeds, degradations and edit sizes
+    python benchmark/run_benchmark.py --round r4   # round 4: blind check of the confidence band
     python benchmark/run_benchmark.py --quick      # a few scenarios per family, written to benchmark/quick/
 
 The main round writes benchmark/RESULTS.md, results.json and examples/; the
-fresh round RESULTS_fresh.md, results_fresh.json and examples_fresh/.
+fresh round RESULTS_fresh.md, results_fresh.json and examples_fresh/; round 4
+RESULTS_r4.md, results_r4.json and examples_r4/.
 Generated inputs go to benchmark/_work*/ (not committed). See scenes.py for
 how the scenarios are made.
 """
@@ -41,7 +43,9 @@ ROUNDS = {
                       "kept unchanged in [RESULTS_round1.md](RESULTS_round1.md). The fixes described in the "
                       "README were made after studying it (and the development seeds 3, 5, 7), so this rerun "
                       "of the same scenarios is no longer blind. [RESULTS_fresh.md](RESULTS_fresh.md) is the "
-                      "check on scenarios the fixes were not developed on."},
+                      "check on scenarios the fixes were not developed on. "
+                      "The confidence band added later (round 4) changes only which decisions carry the "
+                      "low-confidence flag, never a decision itself."},
     # defined after the round-1 fixes; nothing was tuned on it
     "fresh": {"seed0": 300, "perturb": scenes.PERTURBATIONS_FRESH, "move": 0.45, "resize": (0.85, 1.20),
               "md": "RESULTS_fresh.md", "json": "results_fresh.json", "examples": "examples_fresh",
@@ -50,7 +54,20 @@ ROUNDS = {
                        "blur kinds and strengths, stronger noise and JPEG, other lighting, another rotation) and "
                        "other edit sizes (moves of 0.45 x part size, resizes to 85 % / 120 %). The photo part was "
                        "run once before, on an intermediate version (with seeds 200 onwards); its totals were "
-                       "seen but nothing was tuned on it. No setting was changed after this run."},
+                       "seen but nothing was tuned on it. No setting was changed after this run. "
+                       "The confidence band added later (round 4) changes only which decisions carry the "
+                       "low-confidence flag, never a decision itself."},
+    # defined after the confidence band (detector step 7) was added; run once, nothing changed after it
+    "r4": {"seed0": 400, "perturb": scenes.PERTURBATIONS_R4, "move": 0.5, "resize": (0.82, 1.22),
+           "md": "RESULTS_r4.md", "json": "results_r4.json", "examples": "examples_r4",
+           "work": "_work_r4", "title": "Benchmark, round 4 (blind check of the confidence band)",
+           "intro": "Defined after the confidence band was added (README, *How confident is each decision*): "
+                    "new synthetic seeds (400 onwards), photo degradations none of the earlier rounds used "
+                    "(stronger defocus, horizontal motion blur, JPEG q10, down- and up-sampling, noise on a "
+                    "blurred photo, vignetting, a shadow band, a 2 deg rotation) and other edit sizes (moves of "
+                    "0.5 x part size, resizes to 82 % / 122 %). It was run once; no setting was changed after "
+                    "it. Its point is the *confident* column: how many wrong presence decisions the tool "
+                    "reported without a low-confidence flag."},
 }
 
 
@@ -145,7 +162,8 @@ def run_one(scn: dict) -> dict:
         from part_presence.visualize import make_outputs
         imgs = make_outputs(ctx, res, scn["id"].replace("__", " / "))
         imwrite(os.path.join(scn["example_dir"], scn["id"] + ".jpg"), imgs["panel"], quality=85)
-    parts = {str(q.value): {"name": q.name, "status": q.status, "placement": q.placement,
+    parts = {str(q.value): {"name": q.name, "status": q.status, "confidence": q.confidence,
+                            "placement": q.placement,
                             "offset_px": q.offset_px, "offset_rel": q.offset_rel, "size_ratio": q.size_ratio}
              for q in res.parts}
     return {"id": scn["id"], "seconds": round(time.time() - t, 1), "parts": parts,
@@ -160,12 +178,22 @@ def score(scn: dict, out: dict) -> dict:
     exp_absent = set(scn["expect_absent"])
     exp_place = {int(k): v for k, v in scn.get("expect_placement", {}).items()}
     r = {"mod_n": 0, "mod_flagged": 0, "mod_exact": 0, "unmod_n": 0, "unmod_presence_wrong": 0,
-         "unmod_false_flag": 0, "unmod_cannot_judge": 0, "errors": [], "measure": []}
+         "unmod_false_flag": 0, "unmod_cannot_judge": 0, "presence_n": 0, "presence_wrong": 0,
+         "presence_wrong_confident": 0, "presence_right_lowconf": 0, "errors": [], "measure": []}
     for k, q in parts.items():
         v = int(k)
         if q["status"] == NOT_VISIBLE:
             continue
         flagged = q["status"] == ABSENT or q["placement"] in FLAGS
+        conf = q.get("confidence", "high")
+        cnote = " (low confidence)" if conf == "low" else ""
+        # presence decisions: unedited parts, and edited parts that were removed
+        if v not in modified or v in exp_absent:
+            p_wrong = (q["status"] == ABSENT) != (v in exp_absent)
+            r["presence_n"] += 1
+            r["presence_wrong"] += p_wrong
+            r["presence_wrong_confident"] += p_wrong and conf != "low"
+            r["presence_right_lowconf"] += (not p_wrong) and conf == "low"
         if v in modified:
             r["mod_n"] += 1
             r["mod_flagged"] += flagged
@@ -181,7 +209,7 @@ def score(scn: dict, out: dict) -> dict:
                 exact = not flagged
             r["mod_exact"] += exact
             if not flagged:
-                r["errors"].append(f"#{v} {q['name']}: modified, reported {q['status']}/{q['placement']}")
+                r["errors"].append(f"#{v} {q['name']}: modified, reported {q['status']}/{q['placement']}{cnote}")
             if exact and q["placement"] == "MISPLACED" and "offset_cad_px" in scn.get("applied", {}):
                 a = np.hypot(*scn["applied"]["offset_cad_px"])
                 r["measure"].append(("offset", abs(np.hypot(*q["offset_px"]) - a), a))
@@ -194,7 +222,7 @@ def score(scn: dict, out: dict) -> dict:
             r["unmod_false_flag"] += q["placement"] in FLAGS
             r["unmod_cannot_judge"] += q["placement"] == "CANNOT_JUDGE"
             if wrong or q["placement"] in FLAGS:
-                r["errors"].append(f"#{v} {q['name']}: unmodified, reported {q['status']}/{q['placement']}")
+                r["errors"].append(f"#{v} {q['name']}: unmodified, reported {q['status']}/{q['placement']}{cnote}")
     return r
 
 
@@ -224,11 +252,14 @@ def write_report(scns, outs, path_md, path_json, wall, rnd):
         r = score(scn, out)
         f = fams.setdefault(scn["family"], {"n": 0, "mod_n": 0, "mod_flagged": 0, "mod_exact": 0, "unmod_n": 0,
                                             "unmod_presence_wrong": 0, "unmod_false_flag": 0,
-                                            "unmod_cannot_judge": 0, "measure": [], "errors": [], "sec": []})
+                                            "unmod_cannot_judge": 0, "presence_n": 0, "presence_wrong": 0,
+                                            "presence_wrong_confident": 0, "presence_right_lowconf": 0,
+                                            "measure": [], "errors": [], "sec": []})
         f["n"] += 1
         f["sec"].append(out["seconds"])
         for k in ("mod_n", "mod_flagged", "mod_exact", "unmod_n", "unmod_presence_wrong", "unmod_false_flag",
-                  "unmod_cannot_judge"):
+                  "unmod_cannot_judge", "presence_n", "presence_wrong", "presence_wrong_confident",
+                  "presence_right_lowconf"):
             f[k] += r[k]
         f["measure"] += r["measure"]
         f["errors"] += [f"{scn['id']}: {e}" for e in r["errors"]]
@@ -238,15 +269,17 @@ def write_report(scns, outs, path_md, path_json, wall, rnd):
     def pct(a, b):
         return "-" if b == 0 else f"{a}/{b} ({100.0 * a / b:.0f} %)"
 
-    cmd = "python benchmark/run_benchmark.py" + (" --fresh" if rnd is ROUNDS["fresh"] else "")
+    name = next(k for k, v in ROUNDS.items() if v["md"] == os.path.basename(path_md))
+    cmd = "python benchmark/run_benchmark.py" + {"main": "", "fresh": " --fresh"}.get(name, f" --round {name}")
     lines = [f"# {rnd['title']}", "",
              f"Generated by `{cmd}` (see `benchmark/scenes.py`). None of these scenarios existed while the "
              f"presence thresholds were chosen. {rnd['intro']}", "",
              f"{len(scns)} scenarios, {sum(f['mod_n'] for f in fams.values())} edited parts, "
              f"{sum(f['unmod_n'] for f in fams.values())} unedited part checks; wall time {wall / 60:.1f} min.", "",
              "| Scenario family | Runs | Expected for edited parts | Edited parts flagged | Exact verdict | "
-             "Unedited parts: wrong presence | Unedited parts: false placement flag | Measurement error (median) |",
-             "|---|---|---|---|---|---|---|---|"]
+             "Unedited parts: wrong presence | Unedited parts: false placement flag | "
+             "Wrong presence decisions: reported with high confidence | Measurement error (median) |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for fam in FAMILY_TEXT:
         if fam not in fams:
             continue
@@ -261,11 +294,20 @@ def write_report(scns, outs, path_md, path_json, wall, rnd):
             meas.append(f"size {np.median(sizes):.3f}")
         lines.append(f"| {text} | {f['n']} | {expect} | {pct(f['mod_flagged'], f['mod_n'])} | "
                      f"{pct(f['mod_exact'], f['mod_n'])} | {pct(f['unmod_presence_wrong'], f['unmod_n'])} | "
-                     f"{pct(f['unmod_false_flag'], f['unmod_n'])} | {', '.join(meas) or '-'} |")
+                     f"{pct(f['unmod_false_flag'], f['unmod_n'])} | "
+                     f"{f['presence_wrong_confident']} of {f['presence_wrong']} | {', '.join(meas) or '-'} |")
+    tw = sum(f["presence_wrong"] for f in fams.values())
+    twc = sum(f["presence_wrong_confident"] for f in fams.values())
+    tn = sum(f["presence_n"] for f in fams.values())
+    tl = sum(f["presence_right_lowconf"] for f in fams.values())
     lines += ["", "*Flagged* = reported ABSENT, MISPLACED or WRONG_SIZE, i.e. an operator would look at it. "
               "*Exact* = the specific verdict in the third column. On the supplied photos the place / size check "
               "can judge only part types that it measures precisely there (the washers, in some photos; see "
-              "README); other moved or resized parts can only be caught as ABSENT at their CAD position.", ""]
+              "README); other moved or resized parts can only be caught as ABSENT at their CAD position.", "",
+              f"**Confidence.** Of {tn} presence decisions (unedited parts and removed parts), {tw} were wrong; "
+              f"{twc} of those were reported with high confidence, the other {tw - twc} carried the "
+              f"low-confidence flag (`?`) that tells an operator to look. The flag's cost: {tl} correct "
+              f"decisions ({100.0 * tl / max(tn, 1):.1f} %) were also flagged.", ""]
     lines += ["## Every miss and false alarm", ""]
     any_err = False
     for fam in FAMILY_TEXT:
@@ -297,8 +339,9 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, default=20)
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--fresh", action="store_true", help="run the fresh round instead of the main round")
+    ap.add_argument("--round", choices=sorted(ROUNDS), default=None, help="which round to run")
     a = ap.parse_args()
-    rnd = ROUNDS["fresh" if a.fresh else "main"]
+    rnd = ROUNDS[a.round or ("fresh" if a.fresh else "main")]
     if a.quick:   # a smoke run: never overwrite the committed results of a full round
         rnd = dict(rnd, **{k: "quick/" + rnd[k] for k in ("md", "json", "examples", "work")})
         os.makedirs(os.path.join(HERE, "quick"), exist_ok=True)

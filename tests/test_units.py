@@ -81,3 +81,13 @@ def test_drift_models_follow_perspective():
     od = np.delete(dst, 5, 0)
     assert np.hypot(*(_predict("affine", others, od, q) - dst[5])) < 0.5
     assert np.hypot(*(_predict("partial", others, od, q) - dst[5])) > 2.0
+
+
+def test_score_uncertainty_grows_with_blur_and_shrinks_with_outline_length():
+    from part_presence.detector import PresenceDetector
+    d = PresenceDetector()
+    sharp, blurred = d.score_se(0.35, 220, 0.5), d.score_se(0.35, 220, 4.5)
+    assert blurred > 1.4 * sharp
+    assert d.score_se(0.35, 800, 0.5) < 0.6 * sharp
+    # a missing bolt that scores 0.37 in a defocused photo must not be reported with high confidence
+    assert 0.37 - d.cfg.outline_threshold < d.cfg.band_k * d.score_se(0.37, 227, 4.7)

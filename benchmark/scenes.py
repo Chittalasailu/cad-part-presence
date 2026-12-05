@@ -179,6 +179,37 @@ def perturb(img: np.ndarray, kind: str) -> np.ndarray:
         H, W = img.shape[:2]
         R = cv2.getRotationMatrix2D((W / 2, H / 2), 1.5, 1.0)
         return cv2.warpAffine(img, R, (W, H), borderMode=cv2.BORDER_REFLECT)
+    elif kind == "defocus_0.6pct":
+        r = max(1, int(round(0.006 * max(img.shape[:2]))))
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)).astype(np.float32)
+        f = cv2.filter2D(f, -1, k / k.sum())
+    elif kind == "motion_blur_h":
+        n = max(3, int(round(0.010 * max(img.shape[:2]))))
+        f = cv2.filter2D(f, -1, np.full((1, n), 1.0 / n, np.float32))
+    elif kind == "jpeg_q10":
+        ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 10])
+        return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    elif kind == "down_up_0.4":
+        H, W = img.shape[:2]
+        small = cv2.resize(img, None, fx=0.4, fy=0.4, interpolation=cv2.INTER_AREA)
+        return cv2.resize(small, (W, H), interpolation=cv2.INTER_LINEAR)
+    elif kind == "noise_15_blur":
+        f = cv2.GaussianBlur(f, (0, 0), 0.0012 * max(img.shape[:2]))
+        f = f + np.random.default_rng(4).normal(0, 15, f.shape)
+    elif kind == "vignette":
+        H, W = img.shape[:2]
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        r2 = ((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2
+        f = f * (1.0 - 0.45 * np.clip(r2 / 2.0, 0, 1))[..., None]
+    elif kind == "shadow_band":
+        H, W = img.shape[:2]
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        d = (xx * 0.6 + yy * 0.8 - 0.5 * (0.6 * W + 0.8 * H)) / (0.12 * max(H, W))
+        f = f * (1.0 - 0.5 * np.exp(-d * d))[..., None]
+    elif kind == "rotate_2deg":
+        H, W = img.shape[:2]
+        R = cv2.getRotationMatrix2D((W / 2, H / 2), 2.0, 1.0)
+        return cv2.warpAffine(img, R, (W, H), borderMode=cv2.BORDER_REFLECT)
     else:
         raise ValueError(kind)
     return np.clip(f, 0, 255).astype(np.uint8)
@@ -189,6 +220,9 @@ PERTURBATIONS = ["darker", "brighter", "low_contrast", "colour_cast", "blur", "n
 # used only by the fresh round (benchmark/run_benchmark.py --fresh), defined after the round-1 fixes
 PERTURBATIONS_FRESH = ["blur_0.25pct", "defocus", "motion_blur", "noise_20", "gamma_dark", "warm_light",
                        "jpeg_q15", "rotate_-2.5deg"]
+# used only by round 4 (--round r4), defined after the confidence band was added
+PERTURBATIONS_R4 = ["defocus_0.6pct", "motion_blur_h", "jpeg_q10", "down_up_0.4", "noise_15_blur", "vignette",
+                    "shadow_band", "rotate_2deg"]
 
 
 # ----------------------------------------------------------------------------- synthetic scenes

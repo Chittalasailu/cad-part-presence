@@ -11,11 +11,12 @@ Given a photo of a physical assembly, a render of its CAD model from the same vi
 | | |
 |---|---|
 | **Run it** | `pip install -r requirements.txt` then `python run.py` (outputs in `outputs/`, open `outputs/report.html`) |
-| **Check it** | `python evaluate.py` (supplied data vs ground truth), `python -m pytest -q` (29 tests), `python benchmark/run_benchmark.py --quick` (about 4 min, written to `benchmark/quick/` so the committed results stay untouched) |
+| **Check it** | `python evaluate.py` (supplied data vs ground truth), `python -m pytest -q` (30 tests), `python benchmark/run_benchmark.py --quick` (about 4 min, written to `benchmark/quick/` so the committed results stay untouched) |
 | **Automated** | every push runs lint, tests, the supplied-data evaluation and a short benchmark on Python 3.11 and 3.13 ([.github/workflows/tests.yml](.github/workflows/tests.yml)) |
 | **Supplied photos** | 64/64 part decisions correct, 5/5 missing parts found, 0 false alarms (thresholds tuned on these photos) |
 | **Fresh held-out round** | synthetic: 80/80 moves, 73/80 resizes, 0 false flags in 1,600 untouched parts; photo edits: 19/22 removed parts found, 17/512 wrong under heavy degradations ([RESULTS_fresh.md](benchmark/RESULTS_fresh.md)) |
-| **Known limits** | missing bolts can read as present under strong defocus, motion blur or JPEG q15; moved parts in real photos are not caught (0/3); nuts and bolts on the supplied photos are reported *cannot judge* for place/size because the CAD view does not match the camera closely enough |
+| **Confidence** | every decision carries a measured uncertainty: a part whose outline score lies within 1.5 standard errors of the threshold is marked `?` (the error grows with the blur measured in the photo). In the blind round 4, 32 of the 41 wrong presence decisions carried `?`; 9 did not ([RESULTS_r4.md](benchmark/RESULTS_r4.md)) |
+| **Known limits** | missing bolts can read as present under strong defocus, motion blur or heavy JPEG (mostly flagged `?`, not always); moved parts in real photos are not caught (0/3); nuts and bolts on the supplied photos are reported *cannot judge* for place/size because the CAD view does not match the camera closely enough |
 | **What would close the gap** | a CAD render from the measured camera pose (or the 3D model), and real photos with parts missing or moved on purpose |
 
 ## Results on the supplied data
@@ -30,11 +31,11 @@ Given a photo of a physical assembly, a render of its CAD model from the same vi
 
 64 of 64 judged part decisions are correct: 5 of 5 missing parts found, no false alarms. `python evaluate.py` reproduces this against [data/ground_truth.json](data/ground_truth.json). I labelled that file by eye from the photos.
 
-**Honest caveat:** the thresholds were chosen on these same five images, so 64/64 means "works on the supplied cases", not a measured accuracy. The [held-out benchmark](#benchmark-on-held-out-scenarios) is the measurement, and it shows where the method breaks. Three parts sit close to a threshold and are flagged *low confidence* (`?`) in the output:
+**Honest caveat:** the thresholds were chosen on these same five images, so 64/64 means "works on the supplied cases", not a measured accuracy. The [held-out benchmark](#benchmark-on-held-out-scenarios) is the measurement, and it shows where the method breaks. Four decisions sit close to a threshold and are flagged *low confidence* (`?`) in the output:
 
-- #30 in TestCase2, absent (outline score 0.24 against a threshold of 0.30),
+- #30 in TestCase2, absent (outline score 0.24 ± 0.07 against a threshold of 0.30),
 - the scribble case #25, absent (appearance z = 3.71 against a threshold of 3.0),
-- #16 M8_nuts_3 in BG_00_TestImage, present (outline score 0.37). It is a small nut seen side-on inside the box, so little of its outline is visible.
+- #16 M8_nuts_3 in BG_00_TestImage and BG_00_TestImage2, present (outline score 0.37 ± 0.09 and 0.43 ± 0.09). It is a small nut seen side-on inside the box, so little of its outline is visible.
 
 The margins are not razor-thin: every decision on the five photos stays correct for an outline threshold anywhere in 0.24–0.37 (default 0.30) and an appearance threshold in 1.75–3.7 (default 3.0). `python evaluate.py` prints this sweep.
 
@@ -145,7 +146,13 @@ The render and the photo look very different: dark textured metal on black versu
    - Outline score < 0.30 → **absent**.
    - Otherwise, appearance z > 3 (and outline score < 0.70) → **absent**.
    - Otherwise → **present**.
-   - Parts near a threshold, or small in the view, are marked low confidence.
+   - Parts near a threshold, or small in the view, are marked low confidence (next section).
+
+### How confident is each decision
+
+An outline score is a fraction of outline points, so it is measured with a sampling error, and the tool reports it (`0.37 ± 0.09` in the HTML report, `score_se` in the JSON and CSV). Neighbouring outline points are not independent: the edge tolerance (5 px window) and the photo's blur make them agree over a stretch of `5 + 2 × blur σ` px, so only one point in that stretch counts. With `n` outline points and score `p`, the standard error is `sqrt(p(1 − p) / n_eff)` with `n_eff = n / (5 + 2σ)`. A blurred photo therefore has a wider error than a sharp one, and a small part a wider error than a large one. A decision whose score lies within 1.5 standard errors of the threshold (and never closer than 0.08) is reported as low confidence, `?`.
+
+This does not change any decision; it tells the operator which ones to look at. Why it matters: in a defocused or heavily compressed photo, a missing bolt (the blurred rim of its hole) and a present bolt score about the same, 0.31–0.47, so no threshold can separate them. The honest output there is "present?" rather than a confident answer. Round 4 of the benchmark was defined after this band was added and run once to measure it (see below).
 
 ## Problem 2 prototype: location and size
 
@@ -174,13 +181,14 @@ The tolerance is 15 % of the part's size. Washer sizes agree to ±2 % (±11 % in
 
 ## Benchmark on held-out scenarios
 
-[benchmark/](benchmark/) builds scenarios that did not exist while the presence thresholds were chosen, runs the full pipeline on each, and scores every part. It has been run in three rounds, and all three results are kept:
+[benchmark/](benchmark/) builds scenarios that did not exist while the presence thresholds were chosen, runs the full pipeline on each, and scores every part. It has been run in four rounds, and all results are kept. Rounds 2 and 3 were regenerated after the confidence band was added; their decisions are identical to before (the band only adds flags), and they now also count confident errors.
 
 | Round | File | What it is |
 |---|---|---|
 | 1 | [RESULTS_round1.md](benchmark/RESULTS_round1.md) | The first, blind run of 239 scenarios (synthetic seeds 100–119, edits and nine degradations of the supplied photos). Unchanged. |
 | 2 | [RESULTS.md](benchmark/RESULTS.md) | The same scenarios after the fixes below. **Not blind:** the fixes were made after studying round 1 and the development seeds 3, 5, 7. |
 | 3 | [RESULTS_fresh.md](benchmark/RESULTS_fresh.md) | The check of those fixes: new synthetic seeds 300–319 (never run before), eight other photo degradations (other blur kinds and strengths, stronger noise and JPEG, other lighting, another rotation), other edit sizes. Its photo part was run once on an intermediate version; nothing was tuned on it. No setting was changed after this run. |
+| 4 | [RESULTS_r4.md](benchmark/RESULTS_r4.md) | The check of the confidence band: new synthetic seeds 400–419, eight degradations no earlier round used (stronger defocus, horizontal motion blur, JPEG q10, down- and up-sampling, noise on a blurred photo, vignetting, a shadow band, a 2° rotation), other edit sizes. Run once; no setting was changed after it. |
 
 **Fixes made after round 1** (each is a general correction, explained in [How it works](#how-it-works) and [Problem 2 prototype](#problem-2-prototype-location-and-size)):
 
@@ -214,6 +222,15 @@ What this says:
 - **TestCase2 removals:** when bolt #15 is painted out, the missing bolts #30/#31 score just above the threshold and are reported present; their type then has four measured copies, so their size is judged as wrong. They are still flagged for an operator, but with the wrong verdict.
 - **The hand-edited washer #10 in BG_00_TestImage2** is called "88 % size" in 4 of the 17 degraded versions of that photo, where the washers happen to become judgeable. A difference image shows that the hand edit cut out and re-pasted that washer and its nut, but its true pasted size could not be measured, so the benchmark counts these as false alarms.
 
+**Confidence (round 4, blind).** Of 2,647 presence decisions, 41 were wrong and 32 of those carried `?`. On the degraded photos 27 of the 33 wrong decisions were flagged. The 9 confident errors:
+- the side-on nut #16 lost under horizontal motion blur or noise on a blurred photo (2);
+- nut #24 lost under noise on a blurred photo (1);
+- the scribbled nut #25 read as present under motion blur or a shadow band (2). That decision rests on the appearance cue, which the band does not cover;
+- missing bolt #31 read as present under horizontal motion blur (1). The blur estimate is isotropic, so it underrates one-directional blur;
+- in the removal scenarios, the side bolts #15 and #19 read as present after being painted out, and #31 read as present when #15 was painted out (3).
+
+The cost of the flag: on the real photos, 21 % of correct decisions in the degraded versions and 6–8 % in the others carry `?`. On the synthetic scenes about half do, because their nuts are small (under 2,500 px), and small parts are always marked low confidence. Rounds 2 and 3: in round 3, 21 of 25 wrong decisions carry `?` (16 of the 17 on degraded photos); in round 2, 10 of 16. Round 3 is not a blind test of the band, though: its degraded TestCase2 photos are where I studied the problem before choosing the formula. Round 4 is the blind measurement.
+
 The first things to add are a pose-corrected CAD render (Problem 2, step 1), which would make nuts and bolts judgeable on real photos, and labelled photos of really missing parts instead of inpainted ones.
 
 ## Limitations
@@ -222,7 +239,7 @@ The first things to add are a pose-corrected CAD render (Problem 2, step 1), whi
 - **Assumes the CAD render was made from roughly the photo's viewpoint**, as in the supplied data. The alignment corrects a few percent of shift and scale and about 2° of rotation, not an arbitrary view.
 - **The sibling cue needs at least three copies of a part type** (two clean peers in the second pass). A unique part relies on outline evidence alone.
 - **Thresholds were tuned on the five supplied images.** The held-out benchmark confirms them on synthetic scenes and edited photos, but more labelled photos with really missing parts are the first thing to add.
-- **Heavy blur, defocus or strong noise** can still make a small side-on nut lose its outline (reported absent), or let the blurred rim of a bare bolt hole pass as the bolt (reported present). The tool measures blur and adapts, but see the benchmark for what remains.
+- **Heavy blur, defocus or strong noise** can still make a small side-on nut lose its outline (reported absent), or let the blurred rim of a bare bolt hole pass as the bolt (reported present). Most such decisions are flagged `?` (32 of 41 wrong decisions in the blind round 4), but not all. One-directional motion blur is underrated by the blur estimate, and the appearance cue has no uncertainty band yet.
 - **A part replaced by a similar-looking wrong part** (for example a smaller nut) passes the presence check. The place / size prototype catches it only for part types whose size the photo supports: on the supplied photos the washers, not the nuts.
 - **The place / size check works in photo pixels and part-size fractions**, not mm, because there is no camera calibration. Out-of-plane errors (a bolt not tightened) are invisible in one photo.
 
