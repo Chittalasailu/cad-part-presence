@@ -8,23 +8,28 @@ Single image:
                   --json part_PartNamesToPixelMap.json --out outputs/single
 
 Each real image produces, in <out>/<case>/:
-    <stem>_real_annotated.jpg   parts on the photo (green present, red absent)
+    <stem>_real_annotated.jpg   parts on the photo (green present, red dashed + hatched absent)
     <stem>_cad_annotated.jpg    parts on the CAD image (same colours)
     <stem>_absent_only.jpg      only the missing parts, highlighted on the photo
     <stem>_panel.jpg            CAD | photo side by side with the full part table
     <stem>_results.json         every part with status, confidence and scores
 plus <out>/summary.csv and <out>/report.html for all images.
+
+Settings can be overridden with --config settings.json, a JSON object whose
+keys are fields of part_presence.detector.Config, for example
+    {"outline_threshold": 0.28, "appearance_z": 3.5}
 """
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import sys
 import time
 
 from part_presence.detector import ABSENT, Config, PresenceDetector
-from part_presence.io_utils import TestCase, discover_cases, imwrite
+from part_presence.io_utils import InputError, TestCase, discover_cases, imwrite
 from part_presence.report import write_csv, write_html, write_json
 from part_presence.visualize import make_outputs
 
@@ -35,9 +40,8 @@ def process(case: TestCase, out_root: str, cfg: Config, entries: list, rows: lis
     for real_path in case.real_paths:
         stem = os.path.splitext(os.path.basename(real_path))[0]
         t0 = time.time()
-        det = PresenceDetector(cfg)
-        result = det.run(real_path, case.cad_path, case.mask_path, case.json_path)
-        imgs = make_outputs(det, result, f"{case.name}/{stem}")
+        result, ctx = PresenceDetector(cfg).detect(real_path, case.cad_path, case.mask_path, case.json_path)
+        imgs = make_outputs(ctx, result, f"{case.name}/{stem}")
         files = {}
         for name, img in imgs.items():
             fn = f"{stem}_{name}.jpg"
@@ -48,11 +52,29 @@ def process(case: TestCase, out_root: str, cfg: Config, entries: list, rows: lis
         rows.append((case.name, os.path.basename(real_path), result))
 
         s = result.summary()
-        missing = [f"#{p.value} {p.name}" for p in result.parts if p.status == ABSENT]
         print(f"[{case.name}] {os.path.basename(real_path)}: present={s['PRESENT']} absent={s['ABSENT']} "
               f"not_visible={s['NOT_VISIBLE']}  ({time.time() - t0:.1f}s)")
-        for m in missing:
-            print(f"      MISSING: {m}")
+        for p in result.parts:
+            if p.status == ABSENT:
+                print(f"      MISSING: #{p.value} {p.name}")
+
+
+def build_config(a) -> Config:
+    cfg = Config(register=not a.no_register)
+    if a.config:
+        with open(a.config, "r", encoding="utf-8") as f:
+            overrides = json.load(f)
+        known = {fl.name for fl in dataclasses.fields(Config)}
+        unknown = sorted(set(overrides) - known)
+        if unknown:
+            raise InputError(f"Unknown setting(s) in {a.config}: {unknown}. Valid: {sorted(known)}")
+        for k, v in overrides.items():
+            setattr(cfg, k, v)
+    if a.outline_threshold is not None:
+        cfg.outline_threshold = a.outline_threshold
+    if a.appearance_z is not None:
+        cfg.appearance_z = a.appearance_z
+    return cfg
 
 
 def main(argv=None) -> int:
@@ -63,32 +85,33 @@ def main(argv=None) -> int:
     ap.add_argument("--mask", help="label mask rendered from the CAD model")
     ap.add_argument("--json", help="part name -> pixel value map")
     ap.add_argument("--out", default="outputs")
+    ap.add_argument("--config", help="JSON file with Config overrides")
     ap.add_argument("--no-register", action="store_true", help="skip CAD-to-photo alignment")
     ap.add_argument("--outline-threshold", type=float, default=None)
     ap.add_argument("--appearance-z", type=float, default=None)
     a = ap.parse_args(argv)
 
-    cfg = Config(register=not a.no_register)
-    if a.outline_threshold is not None:
-        cfg.outline_threshold = a.outline_threshold
-    if a.appearance_z is not None:
-        cfg.appearance_z = a.appearance_z
+    try:
+        cfg = build_config(a)
+        if a.real:
+            if not (a.cad and a.mask and a.json):
+                ap.error("--real needs --cad, --mask and --json")
+            cases = [TestCase(name=os.path.splitext(os.path.basename(a.cad))[0], cad_path=a.cad,
+                              mask_path=a.mask, json_path=a.json, real_paths=a.real)]
+        else:
+            cases = discover_cases(a.data or "data")
+            if not cases:
+                print(f"No complete case found under {a.data or 'data'}", file=sys.stderr)
+                return 1
 
-    if a.real:
-        if not (a.cad and a.mask and a.json):
-            ap.error("--real needs --cad, --mask and --json")
-        cases = [TestCase(name=os.path.splitext(os.path.basename(a.cad))[0], cad_path=a.cad,
-                          mask_path=a.mask, json_path=a.json, real_paths=a.real)]
-    else:
-        cases = discover_cases(a.data or "data")
-        if not cases:
-            print(f"No complete case found under {a.data or 'data'}", file=sys.stderr)
-            return 1
+        os.makedirs(a.out, exist_ok=True)
+        entries, rows = [], []
+        for c in cases:
+            process(c, a.out, cfg, entries, rows)
+    except (InputError, FileNotFoundError, json.JSONDecodeError) as e:
+        print(f"Input problem: {e}", file=sys.stderr)
+        return 2
 
-    os.makedirs(a.out, exist_ok=True)
-    entries, rows = [], []
-    for c in cases:
-        process(c, a.out, cfg, entries, rows)
     write_csv(rows, os.path.join(a.out, "summary.csv"))
     write_html(entries, os.path.join(a.out, "report.html"))
     print(f"\nWrote {len(entries)} result set(s) to {os.path.abspath(a.out)} (open report.html)")

@@ -1,0 +1,101 @@
+"""End-to-end check on a synthetic scene: a plate with five hex nuts, one left out of the photo.
+
+The CAD render and the photo use different colours, lighting and noise (as in
+the real data), and the photo is shifted by a few pixels, so the test also
+exercises the alignment step.
+"""
+import json
+
+import cv2
+import numpy as np
+import pytest
+
+from part_presence.detector import ABSENT, PRESENT, Config, PresenceDetector
+from part_presence.io_utils import imwrite
+
+W, H = 1400, 1000
+PLATE = np.array([[220, 160], [1180, 190], [1160, 860], [240, 840]], np.int32)
+NUTS = {2: (420, 360), 3: (980, 380), 4: (430, 690), 5: (960, 680), 6: (700, 520)}
+R = 46
+
+
+def hexagon(c, r, rot=0.0):
+    a = np.deg2rad(rot) + np.arange(6) * np.pi / 3
+    return np.stack([c[0] + r * np.cos(a), c[1] + r * np.sin(a)], 1).round().astype(np.int32)
+
+
+def render(colours, skip=(), shift=(0, 0), noise=0.0, seed=0):
+    rng = np.random.default_rng(seed)
+    img = np.empty((H, W, 3), np.uint8)
+    img[:] = colours["bg"]
+    if noise:   # textured background like the carpet in the photos
+        tex = cv2.GaussianBlur(rng.normal(0, 40, (H, W)).astype(np.float32), (0, 0), 3)
+        img = np.clip(img + tex[..., None], 0, 255).astype(np.uint8)
+    M = np.float32([[1, 0, shift[0]], [0, 1, shift[1]]])
+    layer = np.zeros((H, W, 3), np.uint8)
+    lmask = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(layer, [PLATE], colours["plate"])
+    cv2.fillPoly(lmask, [PLATE], 255)
+    for v, c in NUTS.items():
+        if v in skip:
+            continue
+        cv2.circle(layer, c, int(R * 1.35), colours["washer"], -1, cv2.LINE_AA)
+        cv2.circle(layer, c, int(R * 1.35), colours["edge"], 2, cv2.LINE_AA)
+        cv2.fillPoly(layer, [hexagon(c, R, 15)], colours["nut"], cv2.LINE_AA)
+        cv2.polylines(layer, [hexagon(c, R, 15)], True, colours["edge"], 3, cv2.LINE_AA)
+        cv2.circle(lmask, c, int(R * 1.35), 255, -1)
+    layer = cv2.warpAffine(layer, M, (W, H))
+    lmask = cv2.warpAffine(lmask, M, (W, H)) > 0
+    img[lmask] = layer[lmask]
+    if noise:
+        img = np.clip(img + rng.normal(0, noise, img.shape), 0, 255).astype(np.uint8)
+        img = cv2.GaussianBlur(img, (0, 0), 1.0)
+    return img
+
+
+def label_mask():
+    m = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(m, [PLATE], 1)
+    for v, c in NUTS.items():
+        cv2.circle(m, c, int(R * 1.35), v, -1)      # washer + nut share one label here
+    return m
+
+
+@pytest.fixture(scope="module")
+def scene(tmp_path_factory):
+    d = tmp_path_factory.mktemp("synthetic")
+    cad = render({"bg": (0, 0, 0), "plate": (120, 90, 60), "washer": (150, 150, 150),
+                  "nut": (110, 110, 110), "edge": (40, 40, 40)})
+    real = render({"bg": (90, 120, 150), "plate": (95, 100, 105), "washer": (185, 185, 180),
+                   "nut": (160, 160, 155), "edge": (60, 60, 60)}, skip=(4,), shift=(9, -6), noise=6, seed=1)
+    imwrite(str(d / "s_CAD.png"), cad)
+    imwrite(str(d / "s_Real.png"), real)
+    imwrite(str(d / "s_Mask.png"), label_mask())
+    parts = [{"Name": "plate", "StencilValue": 1}] + \
+            [{"Name": f"hex_nut_{v - 1}", "StencilValue": v} for v in NUTS]
+    (d / "s_PartNamesToPixelMap.json").write_text(json.dumps({"s_Mask.png": parts}))
+    return d
+
+
+def test_missing_nut_is_found(scene):
+    det = PresenceDetector(Config(work_max_dim=1400))
+    res, ctx = det.detect(str(scene / "s_Real.png"), str(scene / "s_CAD.png"),
+                          str(scene / "s_Mask.png"), str(scene / "s_PartNamesToPixelMap.json"))
+    status = {p.value: p.status for p in res.parts}
+    assert status[4] == ABSENT, res.parts
+    for v in (1, 2, 3, 5, 6):
+        assert status[v] == PRESENT, [p for p in res.parts if p.value == v]
+    assert res.registration["method"].startswith("oriented"), res.registration
+    tx, ty = res.registration["matrix_full_res"][0][2], res.registration["matrix_full_res"][1][2]
+    assert abs(tx - 9) < 3 and abs(ty + 6) < 3, res.registration
+
+
+def test_outputs_render(scene):
+    from part_presence.visualize import make_outputs
+    res, ctx = PresenceDetector(Config(work_max_dim=1000)).detect(
+        str(scene / "s_Real.png"), str(scene / "s_CAD.png"),
+        str(scene / "s_Mask.png"), str(scene / "s_PartNamesToPixelMap.json"))
+    out = make_outputs(ctx, res, "synthetic")
+    assert set(out) == {"real_annotated", "cad_annotated", "absent_only", "panel"}
+    for img in out.values():
+        assert img.ndim == 3 and img.shape[2] == 3 and img.size > 0

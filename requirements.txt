@@ -1,3 +1,4 @@
 numpy>=1.23
 opencv-python>=4.7
-matplotlib>=3.6  # only for docs/make_architecture_diagram.py
+Pillow>=9.2
+matplotlib>=3.6  # fonts for the result images; also docs/make_architecture_diagram.py

@@ -8,7 +8,6 @@ hidden in the CAD view are counted separately.
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import os
 
@@ -18,7 +17,8 @@ def main() -> int:
     ap.add_argument("--out", default="outputs")
     ap.add_argument("--gt", default=os.path.join("data", "ground_truth.json"))
     a = ap.parse_args()
-    gt = {k: set(v) for k, v in json.load(open(a.gt)).items() if not k.startswith("_")}
+    with open(a.gt, encoding="utf-8") as f:
+        gt = {k: set(v) for k, v in json.load(f).items() if not k.startswith("_")}
 
     tp = tn = fp = fn = nv = 0
     for key, missing in gt.items():
@@ -27,7 +27,8 @@ def main() -> int:
         if not os.path.exists(path):
             print(f"{key}: no result file")
             continue
-        res = json.load(open(path))
+        with open(path, encoding="utf-8") as f:
+            res = json.load(f)
         errs = []
         for p in res["parts"]:
             if p["status"] == "NOT_VISIBLE":
@@ -52,7 +53,7 @@ def main() -> int:
     n = tp + tn + fp + fn
     print(f"\nJudged parts: {n}   correct: {tp + tn}   accuracy: {(tp + tn) / max(n, 1):.3f}")
     print(f"Missing parts found: {tp}/{tp + fn}   false alarms: {fp}   hidden in CAD view (not judged): {nv}")
-    return 0
+    return 0 if fp + fn == 0 else 1
 
 
 if __name__ == "__main__":

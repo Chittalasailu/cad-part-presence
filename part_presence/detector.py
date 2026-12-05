@@ -23,17 +23,18 @@ Pipeline (per real image)
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import asdict, dataclass, field
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 import cv2
 import numpy as np
 
 from .appearance import region_features, sibling_outlier_scores
 from .edges import color_gradient, oriented_edge_stack
-from .io_utils import Part, imread_bgr, load_part_map, read_label_mask
-from .masks import PartGeometry, build_geometry
-from .registration import estimate_similarity, to_full_res, warp_image, warp_labels
+from .io_utils import Part, check_mask_against_parts, imread_bgr, load_part_map, read_label_mask
+from .masks import PartGeometry, clean_masks, geometry_from_masks, warp_masks
+from .registration import estimate_similarity, to_full_res, warp_image
 
 PRESENT = "PRESENT"
 ABSENT = "ABSENT"
@@ -51,6 +52,9 @@ class Config:
     outline_strong: float = 0.70     # cue A this high overrides an appearance outlier
     appearance_z: float = 3.0        # cue B: robust z-score that marks a sibling outlier
     margin: float = 0.08             # outline scores within this of the threshold are low confidence
+    free_rotation_max_size: float = 0.08  # parts smaller than this (fraction of image) may be turned...
+    free_rotation_min_symmetry: float = 0.75  # ...if they look alike when turned 30 deg (nuts, bolt heads)
+    small_part_rotation_deg: float = 10.0  # rotation slack for other small parts (perspective differences)
     register: bool = True
 
 
@@ -80,6 +84,7 @@ class ImageResult:
     json_path: str
     registration: dict
     parts: List[PartResult] = field(default_factory=list)
+    input_check: dict = field(default_factory=dict)
 
     def summary(self) -> dict:
         s = {PRESENT: 0, ABSENT: 0, NOT_VISIBLE: 0}
@@ -91,6 +96,20 @@ class ImageResult:
         d = asdict(self)
         d["summary"] = self.summary()
         return d
+
+
+@dataclass
+class DetectionContext:
+    """Intermediate data a caller may want after detection (e.g. for drawing)."""
+    real: np.ndarray            # photo, full resolution
+    cad_aligned: np.ndarray     # CAD render warped onto the photo, full resolution
+    scale: float                # working scale = working px / full-res px
+    geoms: Dict[int, PartGeometry]
+
+    @property
+    def work_size(self) -> Tuple[int, int]:
+        H, W = self.real.shape[:2]
+        return int(round(W * self.scale)), int(round(H * self.scale))
 
 
 class PresenceDetector:
@@ -105,42 +124,55 @@ class PresenceDetector:
         labels = read_label_mask(mask_path)
         parts = load_part_map(json_path)
         H, W = real.shape[:2]
+        check = check_mask_against_parts(labels, parts)
+        for name, shape in (("CAD image", cad.shape[:2]), ("mask", labels.shape)):
+            if shape != (H, W):
+                if abs(shape[1] / shape[0] - W / H) > 0.01 * (W / H):
+                    msg = (f"{name} aspect ratio {shape[1]}x{shape[0]} differs from the photo {W}x{H}; "
+                           "it is stretched to fit, which only works if both show the same view")
+                    warnings.warn(msg)
+                    check.setdefault("warnings", []).append(msg)
+                check.setdefault("resized", []).append(name)
         if cad.shape[:2] != (H, W):
             cad = cv2.resize(cad, (W, H), interpolation=cv2.INTER_AREA)
         if labels.shape != (H, W):
             labels = cv2.resize(labels.astype(np.float32), (W, H),
                                 interpolation=cv2.INTER_NEAREST).astype(np.int32)
-        return real, cad, labels, parts
+        return real, cad, labels, parts, check
 
     # ------------------------------------------------------------------- main
     def run(self, real_path, cad_path, mask_path, json_path) -> ImageResult:
+        return self.detect(real_path, cad_path, mask_path, json_path)[0]
+
+    def detect(self, real_path, cad_path, mask_path, json_path) -> Tuple[ImageResult, DetectionContext]:
         cfg = self.cfg
-        real, cad, labels, parts = self.load(real_path, cad_path, mask_path, json_path)
+        real, cad, labels, parts, check = self.load(real_path, cad_path, mask_path, json_path)
         H, W = real.shape[:2]
         s = cfg.work_max_dim / max(H, W)
         wh, ww = int(round(H * s)), int(round(W * s))
         real_w = cv2.resize(real, (ww, wh), interpolation=cv2.INTER_AREA)
         mag, theta = color_gradient(real_w)
+        stack = oriented_edge_stack(mag, theta, cfg.n_bins, cfg.edge_tol_px)
 
-        # clean mask, per-part outlines
-        geoms, label_work = build_geometry(labels, parts, s, (wh, ww))
+        # clean the mask once at full resolution; outlines at working resolution
+        masks, raw = clean_masks(labels, parts, s, (wh, ww))
+        del labels
+        geoms, label_work = geometry_from_masks(parts, masks, raw, (wh, ww))
         tau = self._edge_threshold(mag, label_work)
 
         # global CAD -> photo alignment
         reg = {"method": "disabled"}
         if cfg.register:
-            M_w, reg = estimate_similarity(geoms, mag, theta, tau, cfg.n_bins)
+            M_w, reg = estimate_similarity(geoms, mag, theta, tau, cfg.n_bins, fine_stack=stack)
             if reg["method"].startswith("oriented"):
                 M_full = to_full_res(M_w, s)
-                labels = warp_labels(labels, M_full)
                 cad = warp_image(cad, M_full, real.shape)
                 reg["matrix_full_res"] = np.round(M_full, 5).tolist()
-                geoms, label_work = build_geometry(labels, parts, s, (wh, ww))
+                geoms, label_work = geometry_from_masks(parts, warp_masks(masks, M_w, (wh, ww)), raw, (wh, ww))
                 tau = self._edge_threshold(mag, label_work)
         reg["edge_threshold"] = round(tau, 3)
 
         # cue A: outline evidence
-        stack = oriented_edge_stack(mag, theta, cfg.n_bins, cfg.edge_tol_px)
         evidence = {p.value: self._outline_evidence(geoms.get(p.value), stack, tau) for p in parts}
 
         # cue B: appearance against sibling copies that passed cue A
@@ -154,16 +186,12 @@ class PresenceDetector:
             f = region_features(lab, mag, tau, g.mask, ev["shift"], g.diameter)
             if f is not None:
                 feats[p.value], names[p.value], areas[p.value] = f, p.name, g.area
-        appearance = sibling_outlier_scores(feats, names, areas)
+        appearance = sibling_outlier_scores(feats, names, areas, cfg.appearance_z)
 
         results = [self._decide(p, geoms.get(p.value), evidence[p.value], appearance.get(p.value), s)
                    for p in parts]
-
-        # kept for visualisation and debugging
-        self._labels_full, self._cad_aligned, self._real = labels, cad, real
-        self._geoms, self._scale = geoms, s
-        self._mag, self._theta, self._tau, self._stack = mag, theta, tau, stack
-        return ImageResult(real_path, cad_path, mask_path, json_path, reg, results)
+        result = ImageResult(real_path, cad_path, mask_path, json_path, reg, results, check)
+        return result, DetectionContext(real=real, cad_aligned=cad, scale=s, geoms=geoms)
 
     @staticmethod
     def _edge_threshold(mag, label_work):
@@ -179,9 +207,18 @@ class PresenceDetector:
         cfg = self.cfg
         nb, wh, ww = stack.shape
         D = g.diameter
-        small = D < 0.08 * max(wh, ww)
-        # small parts (fasteners) may be turned freely; large parts only need a nudge
-        rots = np.deg2rad(np.arange(-30, 31, 5) if small else np.arange(-1, 1.01, 0.5)).astype(np.float32)
+        # a nut or washer may sit at any angle on its bolt, so compact, roughly
+        # round/hexagonal parts are matched over +/-30 deg; anything else (large
+        # parts, side-on or elongated parts) only gets a small nudge, so clutter
+        # does not get extra chances to fit its outline
+        small = D < cfg.free_rotation_max_size * max(wh, ww)
+        if small and g.rot_similarity >= cfg.free_rotation_min_symmetry:
+            r, step = 30.0, 5.0                      # nut / bolt head: any angle on its thread
+        elif small:
+            r, step = cfg.small_part_rotation_deg, 2.5   # perspective slack only
+        else:
+            r, step = 2.0, 1.0                       # large part: global alignment did the work
+        rots = np.deg2rad(np.arange(-r, r + 1e-6, step)).astype(np.float32)
         dmax = int(np.clip(round(0.04 * D), 2, 6))
         sh = np.arange(-dmax, dmax + 1)
         DX, DY = [a.ravel() for a in np.meshgrid(sh, sh)]

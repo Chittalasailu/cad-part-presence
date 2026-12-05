@@ -4,10 +4,10 @@
   "mask_path": "data\\TestCase1\\Mask_00_00.bmp",
   "json_path": "data\\TestCase1\\0000.json",
   "registration": {
-    "identity_score": 0.7514,
-    "aligned_score": 0.7915,
+    "identity_score": 0.7562,
+    "aligned_score": 0.7946,
     "shift_px_work": [
-      -2,
+      -3,
       7
     ],
     "scale": 1.005,
@@ -17,12 +17,12 @@
       [
         1.0049899816513062,
         -0.004389999900013208,
-        -9.53717041015625
+        -11.780420303344727
       ],
       [
         0.004389999900013208,
         1.0049899816513062,
-        0.04871999844908714
+        0.044360000640153885
       ]
     ],
     "edge_threshold": 14.214
@@ -38,7 +38,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 4384,
+      "raw_px_full": 4333,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -50,22 +50,22 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo",
-      "outline_score": 0.836,
+      "outline_score": 0.823,
       "appearance_z": null,
       "appearance_peers": [],
-      "visible_px_full": 2698641,
-      "raw_px_full": 2698987,
+      "visible_px_full": 2698621,
+      "raw_px_full": 2672169,
       "n_outline_pts": 2067,
       "shift_px": [
-        6.7,
-        -9.0
+        4.5,
+        -6.7
       ],
-      "rotation_deg": -0.5,
+      "rotation_deg": -1.0,
       "bbox_full": [
-        1248,
-        206,
+        1245,
+        204,
         3073,
-        2135
+        2137
       ]
     },
     {
@@ -78,7 +78,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 362,
+      "raw_px_full": 358,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -94,7 +94,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 704,
+      "raw_px_full": 700,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -110,7 +110,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 537,
+      "raw_px_full": 531,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -122,7 +122,7 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.795,
+      "outline_score": 0.788,
       "appearance_z": 1.7,
       "appearance_peers": [
         7,
@@ -130,17 +130,17 @@
         9
       ],
       "visible_px_full": 14049,
-      "raw_px_full": 14662,
-      "n_outline_pts": 337,
+      "raw_px_full": 14443,
+      "n_outline_pts": 340,
       "shift_px": [
-        0.0,
+        2.2,
         4.5
       ],
       "rotation_deg": -5.0,
       "bbox_full": [
-        1508,
+        1505,
         1913,
-        1740,
+        1738,
         2068
       ]
     },
@@ -150,24 +150,24 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.677,
-      "appearance_z": 1.19,
+      "outline_score": 0.672,
+      "appearance_z": 1.22,
       "appearance_peers": [
         6,
         9
       ],
-      "visible_px_full": 25244,
-      "raw_px_full": 25764,
+      "visible_px_full": 25424,
+      "raw_px_full": 25535,
       "n_outline_pts": 570,
       "shift_px": [
         -6.7,
         0.0
       ],
-      "rotation_deg": 10.0,
+      "rotation_deg": 5.0,
       "bbox_full": [
-        1398,
+        1396,
         930,
-        1680,
+        1678,
         1187
       ]
     },
@@ -177,25 +177,25 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.511,
+      "outline_score": 0.453,
       "appearance_z": 1.43,
       "appearance_peers": [
         6,
         9
       ],
-      "visible_px_full": 12373,
-      "raw_px_full": 12846,
-      "n_outline_pts": 315,
+      "visible_px_full": 12439,
+      "raw_px_full": 12775,
+      "n_outline_pts": 318,
       "shift_px": [
         4.5,
-        -4.5
+        -2.2
       ],
       "rotation_deg": -10.0,
       "bbox_full": [
         2547,
         1873,
-        2775,
-        2032
+        2773,
+        2034
       ]
     },
     {
@@ -204,25 +204,25 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.757,
+      "outline_score": 0.754,
       "appearance_z": 0.6,
       "appearance_peers": [
         6,
         7,
         8
       ],
-      "visible_px_full": 16995,
-      "raw_px_full": 17305,
-      "n_outline_pts": 399,
+      "visible_px_full": 17185,
+      "raw_px_full": 17200,
+      "n_outline_pts": 402,
       "shift_px": [
-        2.2,
+        4.5,
         -2.2
       ],
       "rotation_deg": 0.0,
       "bbox_full": [
-        2034,
+        2032,
         1449,
-        2285,
+        2283,
         1646
       ]
     },
@@ -235,18 +235,18 @@
       "outline_score": 0.081,
       "appearance_z": null,
       "appearance_peers": null,
-      "visible_px_full": 23006,
-      "raw_px_full": 23589,
-      "n_outline_pts": 480,
+      "visible_px_full": 23121,
+      "raw_px_full": 23418,
+      "n_outline_pts": 479,
       "shift_px": [
-        0.0,
-        2.2
+        4.5,
+        4.5
       ],
-      "rotation_deg": -10.0,
+      "rotation_deg": -7.5,
       "bbox_full": [
         2657,
         896,
-        2934,
+        2930,
         1149
       ]
     },
@@ -260,7 +260,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 296,
+      "raw_px_full": 291,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -276,7 +276,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 213,
+      "raw_px_full": 211,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -292,7 +292,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 200,
+      "raw_px_full": 199,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -308,7 +308,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 74,
+      "raw_px_full": 72,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -324,7 +324,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 106,
+      "raw_px_full": 105,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -334,24 +334,24 @@
       "name": "M8_nuts_3",
       "value": 16,
       "status": "PRESENT",
-      "confidence": "high",
+      "confidence": "low",
       "reason": "outline found in the photo",
-      "outline_score": 0.394,
+      "outline_score": 0.368,
       "appearance_z": null,
       "appearance_peers": [],
-      "visible_px_full": 6523,
-      "raw_px_full": 6996,
-      "n_outline_pts": 142,
+      "visible_px_full": 6448,
+      "raw_px_full": 6916,
+      "n_outline_pts": 144,
       "shift_px": [
-        0.0,
+        2.2,
         0.0
       ],
-      "rotation_deg": 5.0,
+      "rotation_deg": 10.0,
       "bbox_full": [
-        2578,
+        2576,
         650,
-        2648,
-        757
+        2643,
+        759
       ]
     },
     {
@@ -364,7 +364,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 269,
+      "raw_px_full": 267,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -380,7 +380,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 115,
+      "raw_px_full": 114,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -412,7 +412,7 @@
       "appearance_z": null,
       "appearance_peers": null,
       "visible_px_full": 0,
-      "raw_px_full": 399,
+      "raw_px_full": 394,
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
@@ -440,26 +440,26 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.564,
+      "outline_score": 0.531,
       "appearance_z": 1.6,
       "appearance_peers": [
         23,
         25,
         26
       ],
-      "visible_px_full": 20452,
-      "raw_px_full": 20476,
+      "visible_px_full": 20512,
+      "raw_px_full": 20258,
       "n_outline_pts": 211,
       "shift_px": [
-        6.7,
-        0.0
+        4.5,
+        4.5
       ],
-      "rotation_deg": 15.0,
+      "rotation_deg": 20.0,
       "bbox_full": [
-        2585,
+        2583,
         1904,
-        2755,
-        2061
+        2753,
+        2063
       ]
     },
     {
@@ -468,23 +468,23 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.591,
-      "appearance_z": 1.7,
+      "outline_score": 0.563,
+      "appearance_z": 1.29,
       "appearance_peers": [
         22,
         25,
         26
       ],
-      "visible_px_full": 25068,
-      "raw_px_full": 25079,
-      "n_outline_pts": 235,
+      "visible_px_full": 25213,
+      "raw_px_full": 24811,
+      "n_outline_pts": 238,
       "shift_px": [
-        -2.2,
-        -6.7
+        -4.5,
+        -4.5
       ],
-      "rotation_deg": 15.0,
+      "rotation_deg": 5.0,
       "bbox_full": [
-        2074,
+        2072,
         1490,
         2251,
         1669
@@ -496,21 +496,21 @@
       "status": "ABSENT",
       "confidence": "high",
       "reason": "expected outline not found in the photo",
-      "outline_score": 0.156,
+      "outline_score": 0.161,
       "appearance_z": null,
       "appearance_peers": null,
-      "visible_px_full": 31029,
-      "raw_px_full": 31108,
-      "n_outline_pts": 257,
+      "visible_px_full": 30678,
+      "raw_px_full": 30763,
+      "n_outline_pts": 254,
       "shift_px": [
         9.0,
-        9.0
+        6.7
       ],
-      "rotation_deg": -10.0,
+      "rotation_deg": 0.0,
       "bbox_full": [
         2697,
-        948,
-        2914,
+        950,
+        2912,
         1140
       ]
     },
@@ -520,26 +520,26 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.528,
-      "appearance_z": 1.8,
+      "outline_score": 0.541,
+      "appearance_z": 2.02,
       "appearance_peers": [
         22,
         23,
         26
       ],
-      "visible_px_full": 31756,
-      "raw_px_full": 31801,
-      "n_outline_pts": 269,
+      "visible_px_full": 31807,
+      "raw_px_full": 31493,
+      "n_outline_pts": 268,
       "shift_px": [
         -9.0,
         6.7
       ],
-      "rotation_deg": -25.0,
+      "rotation_deg": 30.0,
       "bbox_full": [
         1443,
         974,
-        1633,
-        1185
+        1631,
+        1187
       ]
     },
     {
@@ -548,23 +548,23 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
-      "outline_score": 0.585,
-      "appearance_z": 0.4,
+      "outline_score": 0.589,
+      "appearance_z": 1.1,
       "appearance_peers": [
         22,
         23,
         25
       ],
-      "visible_px_full": 20296,
-      "raw_px_full": 20301,
-      "n_outline_pts": 217,
+      "visible_px_full": 20547,
+      "raw_px_full": 20102,
+      "n_outline_pts": 219,
       "shift_px": [
-        -2.2,
-        0.0
+        2.2,
+        2.2
       ],
       "rotation_deg": 0.0,
       "bbox_full": [
-        1543,
+        1541,
         1949,
         1700,
         2108
@@ -576,24 +576,22 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo",
-      "outline_score": 0.74,
+      "outline_score": 0.748,
       "appearance_z": null,
-      "appearance_peers": [
-        32
-      ],
-      "visible_px_full": 3171,
-      "raw_px_full": 3167,
+      "appearance_peers": [],
+      "visible_px_full": 3111,
+      "raw_px_full": 3107,
       "n_outline_pts": 127,
       "shift_px": [
         4.5,
-        4.5
+        -4.5
       ],
-      "rotation_deg": 5.0,
+      "rotation_deg": 2.5,
       "bbox_full": [
         1236,
         898,
         1268,
-        1028
+        1030
       ]
     },
     {
@@ -666,27 +664,30 @@
       "status": "PRESENT",
       "confidence": "high",
       "reason": "outline found in the photo",
-      "outline_score": 0.704,
+      "outline_score": 0.768,
       "appearance_z": null,
-      "appearance_peers": [
-        27
-      ],
-      "visible_px_full": 5499,
-      "raw_px_full": 5615,
+      "appearance_peers": [],
+      "visible_px_full": 5560,
+      "raw_px_full": 5565,
       "n_outline_pts": 125,
       "shift_px": [
-        -4.5,
+        -2.2,
         2.2
       ],
-      "rotation_deg": 0.0,
+      "rotation_deg": -2.5,
       "bbox_full": [
         2493,
         676,
-        2589,
-        735
+        2587,
+        737
       ]
     }
   ],
+  "input_check": {
+    "json_values": 32,
+    "found_in_mask": 29,
+    "mask_values_not_in_json": []
+  },
   "summary": {
     "PRESENT": 12,
     "ABSENT": 2,

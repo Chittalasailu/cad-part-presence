@@ -37,8 +37,11 @@ def _score(stack, tau, pts, bins, M):
 
 
 def estimate_similarity(geoms: Dict, mag: np.ndarray, theta: np.ndarray, tau: float,
-                        n_bins: int = 8, max_shift_frac: float = 0.03):
-    """Return (2x3 matrix CAD -> photo at working scale, info)."""
+                        n_bins: int = 8, max_shift_frac: float = 0.03, fine_stack: np.ndarray | None = None):
+    """Return (2x3 matrix CAD -> photo at working scale, info).
+
+    fine_stack: the tol=2 oriented edge stack, if the caller already has it.
+    """
     pts, nrm = [], []
     for g in geoms.values():
         if g.visible and g.points is not None:
@@ -56,22 +59,26 @@ def estimate_similarity(geoms: Dict, mag: np.ndarray, theta: np.ndarray, tau: fl
     cx, cy = pts[:, 0].mean(), pts[:, 1].mean()
 
     coarse = oriented_edge_stack(mag, theta, n_bins, tol_px=6)
-    fine = oriented_edge_stack(mag, theta, n_bins, tol_px=2)
+    fine = fine_stack if fine_stack is not None else oriented_edge_stack(mag, theta, n_bins, tol_px=2)
+    # the wide coarse search only needs a sparse set of outline points
+    coarse_idx = np.linspace(0, len(pts) - 1, min(len(pts), 1500)).astype(int)
     ident = np.eye(2, 3, dtype=np.float32)
     base = _score(fine, tau, pts, bins, ident)
 
     R = int(max_shift_frac * max(H, W))
 
-    def grid_search(stack, scales, angles, txs, tys):
+    def grid_search(stack, scales, angles, txs, tys, idx=None, plateau=False):
+        P = pts if idx is None else pts[idx]
+        B = bins if idx is None else bins[idx]
         TX, TY = [v.ravel() for v in np.meshgrid(txs, tys)]
         nb = stack.shape[0]
         best = (-1.0, 0, 0, 1.0, 0.0)
         for s in scales:
             for a in angles:
                 M = _similarity(0, 0, s, a, cx, cy)
-                x = pts[:, 0] * M[0, 0] + pts[:, 1] * M[0, 1] + M[0, 2]
-                y = pts[:, 0] * M[1, 0] + pts[:, 1] * M[1, 1] + M[1, 2]
-                b = (bins + int(round(a / (np.pi / nb)))) % nb
+                x = P[:, 0] * M[0, 0] + P[:, 1] * M[0, 1] + M[0, 2]
+                y = P[:, 0] * M[1, 0] + P[:, 1] * M[1, 1] + M[1, 2]
+                b = (B + int(round(a / (np.pi / nb)))) % nb
                 for c0 in range(0, len(TX), 256):
                     tx, ty = TX[c0:c0 + 256], TY[c0:c0 + 256]
                     xi = np.clip(np.round(x[None] + tx[:, None]).astype(int), 0, W - 1)
@@ -79,15 +86,20 @@ def estimate_similarity(geoms: Dict, mag: np.ndarray, theta: np.ndarray, tau: fl
                     sc = np.minimum(stack[b[None], yi, xi] / tau, 1.0).mean(1)
                     i = int(np.argmax(sc))
                     if sc[i] > best[0]:
-                        best = (float(sc[i]), int(tx[i]), int(ty[i]), float(s), float(a))
+                        bx, by = int(tx[i]), int(ty[i])
+                        if plateau:
+                            # the dilated edge map gives a flat top a few px wide: take its centre
+                            near = sc >= sc[i] - 0.002
+                            bx, by = int(round(tx[near].mean())), int(round(ty[near].mean()))
+                        best = (float(sc[i]), bx, by, float(s), float(a))
         return best
 
     _, tx0, ty0, s0, a0 = grid_search(coarse, (0.97, 0.985, 1.0, 1.015, 1.03),
                                       np.deg2rad([-1.5, 0.0, 1.5]),
-                                      np.arange(-R, R + 1, 4), np.arange(-R, R + 1, 4))
+                                      np.arange(-R, R + 1, 4), np.arange(-R, R + 1, 4), coarse_idx)
     best = grid_search(fine, s0 + np.arange(-0.01, 0.0101, 0.005),
                        a0 + np.deg2rad(np.arange(-0.75, 0.76, 0.25)),
-                       np.arange(tx0 - 4, tx0 + 5), np.arange(ty0 - 4, ty0 + 5))
+                       np.arange(tx0 - 7, tx0 + 8), np.arange(ty0 - 7, ty0 + 8), plateau=True)
     sc, tx, ty, s, a = best
     info = {"identity_score": round(base, 4), "aligned_score": round(sc, 4),
             "shift_px_work": [int(tx), int(ty)], "scale": round(float(s), 4),
@@ -97,12 +109,6 @@ def estimate_similarity(geoms: Dict, mag: np.ndarray, theta: np.ndarray, tau: fl
         return ident, info
     info["method"] = "oriented-chamfer similarity"
     return _similarity(tx, ty, s, a, cx, cy), info
-
-
-def warp_labels(labels: np.ndarray, M: np.ndarray) -> np.ndarray:
-    H, W = labels.shape
-    return cv2.warpAffine(labels.astype(np.float32), M, (W, H), flags=cv2.INTER_NEAREST,
-                          borderMode=cv2.BORDER_CONSTANT, borderValue=0).astype(np.int32)
 
 
 def warp_image(img: np.ndarray, M: np.ndarray, shape) -> np.ndarray:

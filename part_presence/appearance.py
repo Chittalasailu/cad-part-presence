@@ -12,7 +12,7 @@ fake an outline, but it rarely looks like the other copies of the part.
 from __future__ import annotations
 
 import re
-from typing import Dict, List
+from typing import Dict
 
 import cv2
 import numpy as np
@@ -46,27 +46,47 @@ def region_features(real_lab: np.ndarray, mag: np.ndarray, tau: float, mask: np.
                      q75 - q25, float((mag[m] >= tau).mean())], np.float32)
 
 
+def _group_of(v, feats, names, areas):
+    t = part_type(names[v])
+    return [u for u in feats if part_type(names[u]) == t and 0.5 <= areas[u] / max(areas[v], 1) <= 2.0]
+
+
+def _robust_z(f, P):
+    med = np.median(P, 0)
+    mad = 1.4826 * np.median(np.abs(P - med), 0)
+    return np.abs(f - med) / np.maximum(mad, FLOORS)
+
+
 def sibling_outlier_scores(feats: Dict[int, np.ndarray], names: Dict[int, str],
-                           areas: Dict[int, int]) -> Dict[int, dict]:
+                           areas: Dict[int, int], z_exclude: float = 3.0) -> Dict[int, dict]:
     """Robust z-score of each part against the other copies of its type.
 
-    Peers are parts of the same type whose visible area is within 2x, so a
-    sliver seen edge-on is not compared with a part seen face-on. At least two
-    peers are needed; otherwise the cue is reported as unavailable.
+    Group = parts of the same type whose visible area is within 2x, so a
+    sliver seen edge-on is not compared with a part seen face-on.
+
+    Two passes, so that one bad copy cannot distort the reference:
+      1. score every copy against the median of the whole group (needs >= 3
+         copies; the median ignores a single odd one out);
+      2. score each copy against the other copies that looked normal in pass 1
+         (needs >= 2 of them; otherwise the cue is reported as unavailable).
+    This assumes most copies of a part are fitted, which is the normal case
+    on an assembly line. If most copies are missing, the outline cue still
+    applies.
     """
+    pass1: Dict[int, float] = {}
+    for v, f in feats.items():
+        grp = _group_of(v, feats, names, areas)
+        if len(grp) >= 3:
+            pass1[v] = float(_robust_z(f, np.stack([feats[u] for u in grp])).max())
+
     out: Dict[int, dict] = {}
     for v, f in feats.items():
-        t = part_type(names[v])
-        peers = [u for u in feats if u != v and part_type(names[u]) == t
-                 and 0.5 <= areas[u] / max(areas[v], 1) <= 2.0]
-        if len(peers) < 2:
+        grp = _group_of(v, feats, names, areas)
+        peers = [u for u in grp if u != v and pass1.get(u, np.inf) <= z_exclude]
+        if v not in pass1 or len(peers) < 2:
             out[v] = {"available": False, "peers": [int(u) for u in peers]}
             continue
-        P = np.stack([feats[u] for u in peers])
-        med = np.median(P, 0)
-        mad = 1.4826 * np.median(np.abs(P - med), 0)
-        scale = np.maximum(mad, FLOORS)
-        z = np.abs(f - med) / scale
+        z = _robust_z(f, np.stack([feats[u] for u in peers]))
         out[v] = {"available": True, "peers": [int(u) for u in peers],
                   "z": {k: round(float(x), 2) for k, x in zip(FEATURES, z)},
                   "outlier_score": round(float(z.max()), 2),

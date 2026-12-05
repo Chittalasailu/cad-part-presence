@@ -4,11 +4,16 @@ from __future__ import annotations
 import glob
 import json
 import os
+from collections import Counter
 from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import Iterable, List
 
 import cv2
 import numpy as np
+
+
+class InputError(ValueError):
+    """The supplied files cannot be used as given (wrong format, inconsistent)."""
 
 
 @dataclass
@@ -32,7 +37,7 @@ def imread_bgr(path: str) -> np.ndarray:
     data = np.fromfile(path, dtype=np.uint8)
     img = cv2.imdecode(data, cv2.IMREAD_UNCHANGED)
     if img is None:
-        raise IOError(f"Could not read image: {path}")
+        raise InputError(f"Could not read image: {path}")
     if img.ndim == 2:
         img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
     elif img.shape[2] == 4:
@@ -54,23 +59,33 @@ def imwrite(path: str, img: np.ndarray, quality: int = 92) -> None:
 def read_label_mask(path: str) -> np.ndarray:
     """Return a 2-D int32 label image.
 
-    The stencil value can be stored as a gray image or in one channel of an
-    RGB image (in the supplied data it is the red channel, the others are 0).
-    We take the channel that actually carries values; if several do, we take
-    the maximum so a gray-replicated mask also works.
+    The pixel value of a part can be stored
+      * in a single-channel image (8 or 16 bit),
+      * in one channel of a colour image, the others being 0 (the supplied
+        data uses the red channel), or
+      * replicated in all channels (a grey image saved as RGB).
+    A colour-coded mask, where each part has its own RGB colour, cannot be
+    matched to the integer values in the JSON, so it is rejected with an
+    explanation instead of being silently merged into wrong labels.
     """
     data = np.fromfile(path, dtype=np.uint8)
     m = cv2.imdecode(data, cv2.IMREAD_UNCHANGED)
     if m is None:
-        raise IOError(f"Could not read mask: {path}")
-    if m.ndim == 3:
-        m = m[..., :3]
-        nonzero = [int(np.count_nonzero(m[..., c])) for c in range(3)]
-        if sum(n > 0 for n in nonzero) == 1:
-            m = m[..., int(np.argmax(nonzero))]
-        else:
-            m = m.max(axis=2)
-    return m.astype(np.int32)
+        raise InputError(f"Could not read mask: {path}")
+    if m.ndim == 2:
+        return m.astype(np.int32)
+    m = m[..., :3]
+    used = [c for c in range(3) if np.any(m[..., c])]
+    if len(used) == 0:
+        return np.zeros(m.shape[:2], np.int32)
+    if len(used) == 1:
+        return m[..., used[0]].astype(np.int32)
+    if all(np.array_equal(m[..., used[0]], m[..., c]) for c in used[1:]):
+        return m[..., used[0]].astype(np.int32)
+    raise InputError(
+        f"{os.path.basename(path)} looks colour-coded (several channels carry different values). "
+        "Expected the part's pixel value in a single channel or as grey. Convert the mask so each "
+        "pixel holds the part's StencilValue from the JSON.")
 
 
 def load_part_map(path: str) -> List[Part]:
@@ -80,30 +95,61 @@ def load_part_map(path: str) -> List[Part]:
       {"<mask file>": [{"Name": ..., "StencilValue": ...}, ...]}
       [{"Name": ..., "StencilValue": ...}, ...]
       {"<part name>": <pixel value>, ...}
+    Two parts with the same pixel value cannot be told apart in the mask, so
+    that is reported as an error.
     """
     with open(path, "r", encoding="utf-8-sig") as f:
         data = json.load(f)
 
     entries = None
+    parts: List[Part] = []
     if isinstance(data, list):
         entries = data
     elif isinstance(data, dict):
         lists = [v for v in data.values() if isinstance(v, list)]
         if lists:
             entries = [e for lst in lists for e in lst]
-        elif all(isinstance(v, (int, float)) for v in data.values()):
-            return [Part(name=k, value=int(v)) for k, v in data.items()]
-    if entries is None:
-        raise ValueError(f"Unrecognised part-map layout in {path}")
+        elif data and all(isinstance(v, (int, float)) for v in data.values()):
+            parts = [Part(name=k, value=int(v)) for k, v in data.items()]
+    if entries is None and not parts:
+        raise InputError(f"Unrecognised part-map layout in {path}")
 
-    parts: List[Part] = []
-    for e in entries:
+    for e in entries or []:
+        if not isinstance(e, dict):
+            continue
         name = e.get("Name") or e.get("name") or e.get("PartName")
         val = e.get("StencilValue", e.get("PixelValue", e.get("value")))
         if name is None or val is None:
             continue
         parts.append(Part(name=str(name), value=int(val), node_id=int(e.get("NodeId", 0))))
+
+    if not parts:
+        raise InputError(f"No parts found in {path}")
+    bad = [p for p in parts if p.value <= 0]
+    if bad:
+        raise InputError(f"Pixel value must be > 0 (0 is background): {[(p.name, p.value) for p in bad]}")
+    dup = {v: [p.name for p in parts if p.value == v] for v, n in Counter(p.value for p in parts).items() if n > 1}
+    if dup:
+        raise InputError(f"Parts share a pixel value and cannot be told apart in the mask: {dup}")
     return parts
+
+
+def check_mask_against_parts(labels: np.ndarray, parts: Iterable[Part]) -> dict:
+    """Compare the values in the mask with the values in the JSON.
+
+    Returns a summary for the report. Raises if the two have nothing in
+    common, which almost always means the wrong mask, the wrong channel, or
+    the wrong JSON.
+    """
+    present = set(int(v) for v in np.unique(labels)) - {0}
+    expected = {p.value for p in parts}
+    found = expected & present
+    if not found:
+        raise InputError(
+            f"None of the {len(expected)} pixel values in the JSON occur in the mask "
+            f"(mask values: {sorted(present)[:20]}). Check that the mask and JSON belong together.")
+    return {"json_values": len(expected), "found_in_mask": len(found),
+            "mask_values_not_in_json": sorted(present - expected)}
 
 
 def _first(patterns: List[str], folder: str) -> str | None:
@@ -112,6 +158,9 @@ def _first(patterns: List[str], folder: str) -> str | None:
         if hits:
             return hits[0]
     return None
+
+
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp")
 
 
 def discover_case(folder: str) -> TestCase:
@@ -127,6 +176,7 @@ def discover_case(folder: str) -> TestCase:
     reals = sorted(set(glob.glob(os.path.join(folder, "*_Real.*")) +
                        glob.glob(os.path.join(folder, "*Real*.jp*g")) +
                        glob.glob(os.path.join(folder, "BG_*.*"))))
+    reals = [r for r in reals if r.lower().endswith(IMAGE_EXT)]
     missing = [n for n, v in (("CAD image", cad), ("mask", mask), ("part json", js)) if v is None]
     if missing or not reals:
         raise FileNotFoundError(f"{folder}: missing {missing or ['real image']}")
@@ -144,8 +194,3 @@ def discover_cases(root: str) -> List[TestCase]:
         except FileNotFoundError:
             continue
     return cases
-
-
-def palette(n: int, seed: int = 7) -> Dict[int, tuple]:
-    rng = np.random.RandomState(seed)
-    return {i: tuple(int(c) for c in rng.randint(60, 255, 3)) for i in range(n)}
