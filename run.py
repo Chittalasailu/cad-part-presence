@@ -1,0 +1,99 @@
+"""Check which CAD parts are present / absent in real photos.
+
+Batch mode (every case folder under --data):
+    python run.py --data data --out outputs
+
+Single image:
+    python run.py --real photo.jpeg --cad part_CAD.png --mask part_Mask.png \
+                  --json part_PartNamesToPixelMap.json --out outputs/single
+
+Each real image produces, in <out>/<case>/:
+    <stem>_real_annotated.jpg   parts on the photo (green present, red absent)
+    <stem>_cad_annotated.jpg    parts on the CAD image (same colours)
+    <stem>_absent_only.jpg      only the missing parts, highlighted on the photo
+    <stem>_panel.jpg            CAD | photo side by side with the full part table
+    <stem>_results.json         every part with status, confidence and scores
+plus <out>/summary.csv and <out>/report.html for all images.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+
+from part_presence.detector import ABSENT, Config, PresenceDetector
+from part_presence.io_utils import TestCase, discover_cases, imwrite
+from part_presence.report import write_csv, write_html, write_json
+from part_presence.visualize import make_outputs
+
+
+def process(case: TestCase, out_root: str, cfg: Config, entries: list, rows: list) -> None:
+    out_dir = os.path.join(out_root, case.name)
+    os.makedirs(out_dir, exist_ok=True)
+    for real_path in case.real_paths:
+        stem = os.path.splitext(os.path.basename(real_path))[0]
+        t0 = time.time()
+        det = PresenceDetector(cfg)
+        result = det.run(real_path, case.cad_path, case.mask_path, case.json_path)
+        imgs = make_outputs(det, result, f"{case.name}/{stem}")
+        files = {}
+        for name, img in imgs.items():
+            fn = f"{stem}_{name}.jpg"
+            imwrite(os.path.join(out_dir, fn), img, quality=90)
+            files[name] = f"{case.name}/{fn}"
+        write_json(result, os.path.join(out_dir, f"{stem}_results.json"))
+        entries.append({"case": case.name, "image": os.path.basename(real_path), "result": result, "files": files})
+        rows.append((case.name, os.path.basename(real_path), result))
+
+        s = result.summary()
+        missing = [f"#{p.value} {p.name}" for p in result.parts if p.status == ABSENT]
+        print(f"[{case.name}] {os.path.basename(real_path)}: present={s['PRESENT']} absent={s['ABSENT']} "
+              f"not_visible={s['NOT_VISIBLE']}  ({time.time() - t0:.1f}s)")
+        for m in missing:
+            print(f"      MISSING: {m}")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data", help="folder with one sub-folder per case")
+    ap.add_argument("--real", nargs="+", help="real photo(s)")
+    ap.add_argument("--cad", help="CAD render")
+    ap.add_argument("--mask", help="label mask rendered from the CAD model")
+    ap.add_argument("--json", help="part name -> pixel value map")
+    ap.add_argument("--out", default="outputs")
+    ap.add_argument("--no-register", action="store_true", help="skip CAD-to-photo alignment")
+    ap.add_argument("--outline-threshold", type=float, default=None)
+    ap.add_argument("--appearance-z", type=float, default=None)
+    a = ap.parse_args(argv)
+
+    cfg = Config(register=not a.no_register)
+    if a.outline_threshold is not None:
+        cfg.outline_threshold = a.outline_threshold
+    if a.appearance_z is not None:
+        cfg.appearance_z = a.appearance_z
+
+    if a.real:
+        if not (a.cad and a.mask and a.json):
+            ap.error("--real needs --cad, --mask and --json")
+        cases = [TestCase(name=os.path.splitext(os.path.basename(a.cad))[0], cad_path=a.cad,
+                          mask_path=a.mask, json_path=a.json, real_paths=a.real)]
+    else:
+        cases = discover_cases(a.data or "data")
+        if not cases:
+            print(f"No complete case found under {a.data or 'data'}", file=sys.stderr)
+            return 1
+
+    os.makedirs(a.out, exist_ok=True)
+    entries, rows = [], []
+    for c in cases:
+        process(c, a.out, cfg, entries, rows)
+    write_csv(rows, os.path.join(a.out, "summary.csv"))
+    write_html(entries, os.path.join(a.out, "report.html"))
+    print(f"\nWrote {len(entries)} result set(s) to {os.path.abspath(a.out)} (open report.html)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

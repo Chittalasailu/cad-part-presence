@@ -1,0 +1,207 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>CAD vs real part presence check</title><style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f4f5f7;color:#222}
+header{background:#1f2933;color:#fff;padding:22px 32px}
+header h1{margin:0 0 6px;font-size:22px} header p{margin:0;color:#cbd2d9;font-size:14px}
+main{padding:20px 32px;max-width:1500px}
+section{background:#fff;border-radius:8px;padding:18px 22px;margin:0 0 26px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{margin:0 0 4px;font-size:19px} .sub{color:#616e7c;font-size:13px;margin-bottom:12px}
+.chips span{display:inline-block;padding:4px 10px;border-radius:12px;color:#fff;font-size:13px;margin-right:6px}
+.p{background:#3cbe3c}.a{background:#e62828}.n{background:#9aa5b1}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.imgs img{width:100%;border-radius:4px;border:1px solid #e4e7eb}
+.imgs figure{margin:0} figcaption{font-size:12px;color:#616e7c;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #e4e7eb;padding:5px 8px;text-align:left;vertical-align:top}
+th{background:#f5f7fa} td.st{font-weight:600}
+tr.ABSENT td.st{color:#d21f1f} tr.PRESENT td.st{color:#2f9e2f} tr.NOT_VISIBLE td{color:#8a96a3}
+.overview td,.overview th{text-align:center}
+</style></head><body>
+<header><h1>CAD vs real part presence check</h1><p>Green = part found in the photo &middot; Red = part from the CAD model missing in the photo &middot; Grey = hidden in this CAD view, cannot be judged from one photo</p></header><main>
+<section><h2>Overview</h2><table class='overview'><tr><th>Case</th><th>Real image</th><th>Present</th><th>Absent</th><th>Not visible</th><th>Missing parts</th></tr>
+<tr><td>TestCase1</td><td>BG_00.png</td><td>14</td><td>0</td><td>18</td><td style='text-align:left'>none</td></tr>
+<tr><td>TestCase1</td><td>BG_00_TestImage.png</td><td>12</td><td>2</td><td>18</td><td style='text-align:left'>#10 large_washer_1, #24 hex nut style 1 gradeab_iso-7_BRep_1.021</td></tr>
+<tr><td>TestCase1</td><td>BG_00_TestImage2.png</td><td>14</td><td>0</td><td>18</td><td style='text-align:left'>none</td></tr>
+<tr><td>TestCase1</td><td>BG_00_TestImage3.png</td><td>13</td><td>1</td><td>18</td><td style='text-align:left'>#25 hex nut style 1 gradeab_iso-7_BRep_1.017</td></tr>
+<tr><td>TestCase2</td><td>BG_00.png</td><td>6</td><td>2</td><td>24</td><td style='text-align:left'>#30 Bolts_M8_2, #31 Bolts_M8_1</td></tr>
+</table></section>
+<section><h2>TestCase1 / BG_00.png</h2><div class='sub'>CAD: FG_00.png &middot; mask: Mask_00_00.bmp &middot; alignment: oriented-chamfer similarity</div><div class='chips'><span class='p'>Present 14</span><span class='a'>Absent 0</span><span class='n'>Not visible 18</span></div>
+<div class='imgs'><figure><img src='TestCase1/BG_00_cad_annotated.jpg'><figcaption>1. Parts on the CAD image (green present, red absent in the photo)</figcaption></figure><figure><img src='TestCase1/BG_00_real_annotated.jpg'><figcaption>1. Parts on the real image</figcaption></figure><figure><img src='TestCase1/BG_00_absent_only.jpg'><figcaption>2. Parts absent in the real image</figcaption></figure></div>
+<table><tr><th>#</th><th>Part name (JSON)</th><th>Status</th><th>Confidence</th><th>Outline score</th><th>Appearance z</th><th>Why</th></tr>
+<tr class='NOT_VISIBLE'><td>1</td><td>side_cover</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>2</td><td>box</td><td class='st'>PRESENT</td><td>high</td><td>0.826</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>3</td><td>slanted_plate</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>4</td><td>small_washer_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>5</td><td>small_washer_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>6</td><td>large_washer_5</td><td class='st'>PRESENT</td><td>high</td><td>0.758</td><td>1.65</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>7</td><td>large_washer_4</td><td class='st'>PRESENT</td><td>high</td><td>0.677</td><td>1.22</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>8</td><td>large_washer_3</td><td class='st'>PRESENT</td><td>high</td><td>0.667</td><td>1.0</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>9</td><td>large_washer_2</td><td class='st'>PRESENT</td><td>high</td><td>0.771</td><td>0.6</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>10</td><td>large_washer_1</td><td class='st'>PRESENT</td><td>high</td><td>0.73</td><td>0.67</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='NOT_VISIBLE'><td>11</td><td>M10_nuts_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>12</td><td>M10_nuts_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>13</td><td>M10_nuts_3</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>14</td><td>M10_nuts_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>15</td><td>M10_nuts_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>16</td><td>M8_nuts_3</td><td class='st'>PRESENT</td><td>high</td><td>0.441</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>17</td><td>M8_nuts_6</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>18</td><td>M8_nuts_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>19</td><td>M8_nuts_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>20</td><td>M8_nuts_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>21</td><td>M8_nuts_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>22</td><td>hex nut style 1 gradeab_iso-7_BRep_1.019</td><td class='st'>PRESENT</td><td>high</td><td>0.55</td><td>1.3</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>23</td><td>hex nut style 1 gradeab_iso-7_BRep_1.020</td><td class='st'>PRESENT</td><td>high</td><td>0.544</td><td>1.85</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>24</td><td>hex nut style 1 gradeab_iso-7_BRep_1.021</td><td class='st'>PRESENT</td><td>high</td><td>0.52</td><td>1.05</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>25</td><td>hex nut style 1 gradeab_iso-7_BRep_1.017</td><td class='st'>PRESENT</td><td>high</td><td>0.467</td><td>1.67</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>26</td><td>hex nut style 1 gradeab_iso-7_BRep_1.018</td><td class='st'>PRESENT</td><td>high</td><td>0.56</td><td>0.6</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>27</td><td>hex nut style 1 gradeab_iso-7_BRep_1.003</td><td class='st'>PRESENT</td><td>high</td><td>0.69</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>28</td><td>hex nut style 1 gradeab_iso-7_BRep_1.004</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>29</td><td>hex nut style 1 gradeab_iso-7_BRep_1.001</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>30</td><td>hex nut style 1 gradeab_iso-7_BRep_1.002</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>31</td><td>hex nut style 1 gradeab_iso-7_BRep_1.027</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='PRESENT'><td>32</td><td>hex nut style 1 gradeab_iso-7_BRep_1.028</td><td class='st'>PRESENT</td><td>high</td><td>0.54</td><td></td><td>outline found in the photo</td></tr>
+</table></section>
+<section><h2>TestCase1 / BG_00_TestImage.png</h2><div class='sub'>CAD: FG_00.png &middot; mask: Mask_00_00.bmp &middot; alignment: oriented-chamfer similarity</div><div class='chips'><span class='p'>Present 12</span><span class='a'>Absent 2</span><span class='n'>Not visible 18</span></div>
+<div class='imgs'><figure><img src='TestCase1/BG_00_TestImage_cad_annotated.jpg'><figcaption>1. Parts on the CAD image (green present, red absent in the photo)</figcaption></figure><figure><img src='TestCase1/BG_00_TestImage_real_annotated.jpg'><figcaption>1. Parts on the real image</figcaption></figure><figure><img src='TestCase1/BG_00_TestImage_absent_only.jpg'><figcaption>2. Parts absent in the real image</figcaption></figure></div>
+<table><tr><th>#</th><th>Part name (JSON)</th><th>Status</th><th>Confidence</th><th>Outline score</th><th>Appearance z</th><th>Why</th></tr>
+<tr class='NOT_VISIBLE'><td>1</td><td>side_cover</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>2</td><td>box</td><td class='st'>PRESENT</td><td>high</td><td>0.836</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>3</td><td>slanted_plate</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>4</td><td>small_washer_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>5</td><td>small_washer_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>6</td><td>large_washer_5</td><td class='st'>PRESENT</td><td>high</td><td>0.795</td><td>1.7</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>7</td><td>large_washer_4</td><td class='st'>PRESENT</td><td>high</td><td>0.677</td><td>1.19</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>8</td><td>large_washer_3</td><td class='st'>PRESENT</td><td>high</td><td>0.511</td><td>1.43</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>9</td><td>large_washer_2</td><td class='st'>PRESENT</td><td>high</td><td>0.757</td><td>0.6</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='ABSENT'><td>10</td><td>large_washer_1</td><td class='st'>ABSENT</td><td>high</td><td>0.081</td><td></td><td>expected outline not found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>11</td><td>M10_nuts_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>12</td><td>M10_nuts_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>13</td><td>M10_nuts_3</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>14</td><td>M10_nuts_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>15</td><td>M10_nuts_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>16</td><td>M8_nuts_3</td><td class='st'>PRESENT</td><td>high</td><td>0.394</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>17</td><td>M8_nuts_6</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>18</td><td>M8_nuts_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>19</td><td>M8_nuts_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>20</td><td>M8_nuts_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>21</td><td>M8_nuts_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>22</td><td>hex nut style 1 gradeab_iso-7_BRep_1.019</td><td class='st'>PRESENT</td><td>high</td><td>0.564</td><td>1.6</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>23</td><td>hex nut style 1 gradeab_iso-7_BRep_1.020</td><td class='st'>PRESENT</td><td>high</td><td>0.591</td><td>1.7</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='ABSENT'><td>24</td><td>hex nut style 1 gradeab_iso-7_BRep_1.021</td><td class='st'>ABSENT</td><td>high</td><td>0.156</td><td></td><td>expected outline not found in the photo</td></tr>
+<tr class='PRESENT'><td>25</td><td>hex nut style 1 gradeab_iso-7_BRep_1.017</td><td class='st'>PRESENT</td><td>high</td><td>0.528</td><td>1.8</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>26</td><td>hex nut style 1 gradeab_iso-7_BRep_1.018</td><td class='st'>PRESENT</td><td>high</td><td>0.585</td><td>0.4</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>27</td><td>hex nut style 1 gradeab_iso-7_BRep_1.003</td><td class='st'>PRESENT</td><td>high</td><td>0.74</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>28</td><td>hex nut style 1 gradeab_iso-7_BRep_1.004</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>29</td><td>hex nut style 1 gradeab_iso-7_BRep_1.001</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>30</td><td>hex nut style 1 gradeab_iso-7_BRep_1.002</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>31</td><td>hex nut style 1 gradeab_iso-7_BRep_1.027</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='PRESENT'><td>32</td><td>hex nut style 1 gradeab_iso-7_BRep_1.028</td><td class='st'>PRESENT</td><td>high</td><td>0.704</td><td></td><td>outline found in the photo</td></tr>
+</table></section>
+<section><h2>TestCase1 / BG_00_TestImage2.png</h2><div class='sub'>CAD: FG_00.png &middot; mask: Mask_00_00.bmp &middot; alignment: oriented-chamfer similarity</div><div class='chips'><span class='p'>Present 14</span><span class='a'>Absent 0</span><span class='n'>Not visible 18</span></div>
+<div class='imgs'><figure><img src='TestCase1/BG_00_TestImage2_cad_annotated.jpg'><figcaption>1. Parts on the CAD image (green present, red absent in the photo)</figcaption></figure><figure><img src='TestCase1/BG_00_TestImage2_real_annotated.jpg'><figcaption>1. Parts on the real image</figcaption></figure><figure><img src='TestCase1/BG_00_TestImage2_absent_only.jpg'><figcaption>2. Parts absent in the real image</figcaption></figure></div>
+<table><tr><th>#</th><th>Part name (JSON)</th><th>Status</th><th>Confidence</th><th>Outline score</th><th>Appearance z</th><th>Why</th></tr>
+<tr class='NOT_VISIBLE'><td>1</td><td>side_cover</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>2</td><td>box</td><td class='st'>PRESENT</td><td>high</td><td>0.834</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>3</td><td>slanted_plate</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>4</td><td>small_washer_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>5</td><td>small_washer_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>6</td><td>large_washer_5</td><td class='st'>PRESENT</td><td>high</td><td>0.777</td><td>1.35</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>7</td><td>large_washer_4</td><td class='st'>PRESENT</td><td>high</td><td>0.681</td><td>1.36</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>8</td><td>large_washer_3</td><td class='st'>PRESENT</td><td>high</td><td>0.498</td><td>1.56</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>9</td><td>large_washer_2</td><td class='st'>PRESENT</td><td>high</td><td>0.773</td><td>0.95</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>10</td><td>large_washer_1</td><td class='st'>PRESENT</td><td>high</td><td>0.468</td><td>1.15</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='NOT_VISIBLE'><td>11</td><td>M10_nuts_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>12</td><td>M10_nuts_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>13</td><td>M10_nuts_3</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>14</td><td>M10_nuts_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>15</td><td>M10_nuts_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>16</td><td>M8_nuts_3</td><td class='st'>PRESENT</td><td>low</td><td>0.34</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>17</td><td>M8_nuts_6</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>18</td><td>M8_nuts_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>19</td><td>M8_nuts_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>20</td><td>M8_nuts_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>21</td><td>M8_nuts_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>22</td><td>hex nut style 1 gradeab_iso-7_BRep_1.019</td><td class='st'>PRESENT</td><td>high</td><td>0.543</td><td>1.4</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>23</td><td>hex nut style 1 gradeab_iso-7_BRep_1.020</td><td class='st'>PRESENT</td><td>high</td><td>0.578</td><td>1.93</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>24</td><td>hex nut style 1 gradeab_iso-7_BRep_1.021</td><td class='st'>PRESENT</td><td>high</td><td>0.521</td><td>1.58</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>25</td><td>hex nut style 1 gradeab_iso-7_BRep_1.017</td><td class='st'>PRESENT</td><td>high</td><td>0.56</td><td>1.71</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>26</td><td>hex nut style 1 gradeab_iso-7_BRep_1.018</td><td class='st'>PRESENT</td><td>high</td><td>0.569</td><td>0.7</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>27</td><td>hex nut style 1 gradeab_iso-7_BRep_1.003</td><td class='st'>PRESENT</td><td>high</td><td>0.616</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>28</td><td>hex nut style 1 gradeab_iso-7_BRep_1.004</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>29</td><td>hex nut style 1 gradeab_iso-7_BRep_1.001</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>30</td><td>hex nut style 1 gradeab_iso-7_BRep_1.002</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>31</td><td>hex nut style 1 gradeab_iso-7_BRep_1.027</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='PRESENT'><td>32</td><td>hex nut style 1 gradeab_iso-7_BRep_1.028</td><td class='st'>PRESENT</td><td>high</td><td>0.68</td><td></td><td>outline found in the photo</td></tr>
+</table></section>
+<section><h2>TestCase1 / BG_00_TestImage3.png</h2><div class='sub'>CAD: FG_00.png &middot; mask: Mask_00_00.bmp &middot; alignment: oriented-chamfer similarity</div><div class='chips'><span class='p'>Present 13</span><span class='a'>Absent 1</span><span class='n'>Not visible 18</span></div>
+<div class='imgs'><figure><img src='TestCase1/BG_00_TestImage3_cad_annotated.jpg'><figcaption>1. Parts on the CAD image (green present, red absent in the photo)</figcaption></figure><figure><img src='TestCase1/BG_00_TestImage3_real_annotated.jpg'><figcaption>1. Parts on the real image</figcaption></figure><figure><img src='TestCase1/BG_00_TestImage3_absent_only.jpg'><figcaption>2. Parts absent in the real image</figcaption></figure></div>
+<table><tr><th>#</th><th>Part name (JSON)</th><th>Status</th><th>Confidence</th><th>Outline score</th><th>Appearance z</th><th>Why</th></tr>
+<tr class='NOT_VISIBLE'><td>1</td><td>side_cover</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>2</td><td>box</td><td class='st'>PRESENT</td><td>high</td><td>0.813</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>3</td><td>slanted_plate</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>4</td><td>small_washer_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>5</td><td>small_washer_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>6</td><td>large_washer_5</td><td class='st'>PRESENT</td><td>high</td><td>0.717</td><td>1.82</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>7</td><td>large_washer_4</td><td class='st'>PRESENT</td><td>high</td><td>0.672</td><td>0.6</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>8</td><td>large_washer_3</td><td class='st'>PRESENT</td><td>high</td><td>0.603</td><td>1.28</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>9</td><td>large_washer_2</td><td class='st'>PRESENT</td><td>high</td><td>0.756</td><td>0.6</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>10</td><td>large_washer_1</td><td class='st'>PRESENT</td><td>high</td><td>0.74</td><td>0.3</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='NOT_VISIBLE'><td>11</td><td>M10_nuts_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>12</td><td>M10_nuts_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>13</td><td>M10_nuts_3</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>14</td><td>M10_nuts_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>15</td><td>M10_nuts_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>16</td><td>M8_nuts_3</td><td class='st'>PRESENT</td><td>high</td><td>0.49</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>17</td><td>M8_nuts_6</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>18</td><td>M8_nuts_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>19</td><td>M8_nuts_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>20</td><td>M8_nuts_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>21</td><td>M8_nuts_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>22</td><td>hex nut style 1 gradeab_iso-7_BRep_1.019</td><td class='st'>PRESENT</td><td>high</td><td>0.547</td><td>1.3</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>23</td><td>hex nut style 1 gradeab_iso-7_BRep_1.020</td><td class='st'>PRESENT</td><td>high</td><td>0.551</td><td>1.7</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>24</td><td>hex nut style 1 gradeab_iso-7_BRep_1.021</td><td class='st'>PRESENT</td><td>high</td><td>0.521</td><td>1.08</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='ABSENT'><td>25</td><td>hex nut style 1 gradeab_iso-7_BRep_1.017</td><td class='st'>ABSENT</td><td>low</td><td>0.5</td><td>3.75</td><td>edges near the outline, but the region does not look like the other copies of this part (L differs, z=3.8)</td></tr>
+<tr class='PRESENT'><td>26</td><td>hex nut style 1 gradeab_iso-7_BRep_1.018</td><td class='st'>PRESENT</td><td>high</td><td>0.55</td><td>0.9</td><td>outline found in the photo; appearance consistent with its siblings</td></tr>
+<tr class='PRESENT'><td>27</td><td>hex nut style 1 gradeab_iso-7_BRep_1.003</td><td class='st'>PRESENT</td><td>high</td><td>0.57</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>28</td><td>hex nut style 1 gradeab_iso-7_BRep_1.004</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>29</td><td>hex nut style 1 gradeab_iso-7_BRep_1.001</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>30</td><td>hex nut style 1 gradeab_iso-7_BRep_1.002</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>31</td><td>hex nut style 1 gradeab_iso-7_BRep_1.027</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='PRESENT'><td>32</td><td>hex nut style 1 gradeab_iso-7_BRep_1.028</td><td class='st'>PRESENT</td><td>high</td><td>0.532</td><td></td><td>outline found in the photo</td></tr>
+</table></section>
+<section><h2>TestCase2 / BG_00.png</h2><div class='sub'>CAD: FG_00.png &middot; mask: Mask_00_00.bmp &middot; alignment: oriented-chamfer similarity</div><div class='chips'><span class='p'>Present 6</span><span class='a'>Absent 2</span><span class='n'>Not visible 24</span></div>
+<div class='imgs'><figure><img src='TestCase2/BG_00_cad_annotated.jpg'><figcaption>1. Parts on the CAD image (green present, red absent in the photo)</figcaption></figure><figure><img src='TestCase2/BG_00_real_annotated.jpg'><figcaption>1. Parts on the real image</figcaption></figure><figure><img src='TestCase2/BG_00_absent_only.jpg'><figcaption>2. Parts absent in the real image</figcaption></figure></div>
+<table><tr><th>#</th><th>Part name (JSON)</th><th>Status</th><th>Confidence</th><th>Outline score</th><th>Appearance z</th><th>Why</th></tr>
+<tr class='NOT_VISIBLE'><td>1</td><td>Side cover 2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='PRESENT'><td>2</td><td>Side cover-1</td><td class='st'>PRESENT</td><td>high</td><td>0.953</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>3</td><td>Large_washer-2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>4</td><td>Large_washer-3</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>5</td><td>Large_washer-4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>6</td><td>Large_washer-5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>7</td><td>Large_washer-1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>8</td><td>Small_Washer_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>9</td><td>Small_Washer_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>10</td><td>Nuts_M10_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>11</td><td>Nuts_M10_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>12</td><td>Nuts_M10_3</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>13</td><td>Nuts_M10_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>14</td><td>Nuts_M10_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='PRESENT'><td>15</td><td>Bolts_M10_5</td><td class='st'>PRESENT</td><td>high</td><td>0.505</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>16</td><td>Bolts_M10_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>17</td><td>Bolts_M10_3</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>18</td><td>Bolts_M10_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='PRESENT'><td>19</td><td>Bolts_M10_1</td><td class='st'>PRESENT</td><td>high</td><td>0.571</td><td></td><td>outline found in the photo</td></tr>
+<tr class='NOT_VISIBLE'><td>20</td><td>Nuts_M8_6</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>21</td><td>Nuts_M8_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>22</td><td>Nuts_M8_4</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>23</td><td>Nuts_M8_3</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>24</td><td>Nuts_M8_2</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>25</td><td>Nuts_M8_1</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>only stray pixels in the CAD mask (hidden or too small to judge in this view)</td></tr>
+<tr class='NOT_VISIBLE'><td>26</td><td>Bolts_M8_6</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='NOT_VISIBLE'><td>27</td><td>Bolts_M8_5</td><td class='st'>NOT VISIBLE</td><td>n/a</td><td></td><td></td><td>not in the CAD mask for this view</td></tr>
+<tr class='PRESENT'><td>28</td><td>Bolts_M8_4</td><td class='st'>PRESENT</td><td>high</td><td>0.722</td><td></td><td>outline found in the photo</td></tr>
+<tr class='PRESENT'><td>29</td><td>Bolts_M8_3</td><td class='st'>PRESENT</td><td>high</td><td>0.592</td><td></td><td>outline found in the photo</td></tr>
+<tr class='ABSENT'><td>30</td><td>Bolts_M8_2</td><td class='st'>ABSENT</td><td>low</td><td>0.243</td><td></td><td>expected outline not found in the photo</td></tr>
+<tr class='ABSENT'><td>31</td><td>Bolts_M8_1</td><td class='st'>ABSENT</td><td>high</td><td>0.137</td><td></td><td>expected outline not found in the photo</td></tr>
+<tr class='PRESENT'><td>32</td><td>Box</td><td class='st'>PRESENT</td><td>high</td><td>0.97</td><td></td><td>outline found in the photo</td></tr>
+</table></section>
+</main></body></html>

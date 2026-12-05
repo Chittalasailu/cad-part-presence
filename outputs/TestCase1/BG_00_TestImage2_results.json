@@ -1,0 +1,715 @@
+{
+  "real_path": "data\\TestCase1\\BG_00_TestImage2.png",
+  "cad_path": "data\\TestCase1\\FG_00.png",
+  "mask_path": "data\\TestCase1\\Mask_00_00.bmp",
+  "json_path": "data\\TestCase1\\0000.json",
+  "registration": {
+    "identity_score": 0.8472,
+    "aligned_score": 0.8849,
+    "shift_px_work": [
+      -3,
+      6
+    ],
+    "scale": 1.005,
+    "rotation_deg": 0.0,
+    "method": "oriented-chamfer similarity",
+    "matrix_full_res": [
+      [
+        1.0049999952316284,
+        -0.0,
+        -17.344820022583008
+      ],
+      [
+        0.0,
+        1.0049999952316284,
+        7.114850044250488
+      ]
+    ],
+    "edge_threshold": 15.599
+  },
+  "parts": [
+    {
+      "name": "side_cover",
+      "value": 1,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 4376,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "box",
+      "value": 2,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo",
+      "outline_score": 0.834,
+      "appearance_z": null,
+      "appearance_peers": [],
+      "visible_px_full": 2699343,
+      "raw_px_full": 2699543,
+      "n_outline_pts": 2074,
+      "shift_px": [
+        2.2,
+        -2.2
+      ],
+      "rotation_deg": -0.5,
+      "bbox_full": [
+        1243,
+        202,
+        3069,
+        2135
+      ]
+    },
+    {
+      "name": "slanted_plate",
+      "value": 3,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 362,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "small_washer_2",
+      "value": 4,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 702,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "small_washer_1",
+      "value": 5,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 535,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "large_washer_5",
+      "value": 6,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.777,
+      "appearance_z": 1.35,
+      "appearance_peers": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "visible_px_full": 13939,
+      "raw_px_full": 14493,
+      "n_outline_pts": 336,
+      "shift_px": [
+        -2.2,
+        4.5
+      ],
+      "rotation_deg": -5.0,
+      "bbox_full": [
+        1508,
+        1913,
+        1740,
+        2068
+      ]
+    },
+    {
+      "name": "large_washer_4",
+      "value": 7,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.681,
+      "appearance_z": 1.36,
+      "appearance_peers": [
+        6,
+        8,
+        9,
+        10
+      ],
+      "visible_px_full": 25223,
+      "raw_px_full": 25683,
+      "n_outline_pts": 570,
+      "shift_px": [
+        -6.7,
+        0.0
+      ],
+      "rotation_deg": 5.0,
+      "bbox_full": [
+        1396,
+        932,
+        1678,
+        1187
+      ]
+    },
+    {
+      "name": "large_washer_3",
+      "value": 8,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.498,
+      "appearance_z": 1.56,
+      "appearance_peers": [
+        6,
+        7,
+        9,
+        10
+      ],
+      "visible_px_full": 12710,
+      "raw_px_full": 13111,
+      "n_outline_pts": 317,
+      "shift_px": [
+        4.5,
+        0.0
+      ],
+      "rotation_deg": -10.0,
+      "bbox_full": [
+        2547,
+        1866,
+        2778,
+        2027
+      ]
+    },
+    {
+      "name": "large_washer_2",
+      "value": 9,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.773,
+      "appearance_z": 0.95,
+      "appearance_peers": [
+        6,
+        7,
+        8,
+        10
+      ],
+      "visible_px_full": 17120,
+      "raw_px_full": 17413,
+      "n_outline_pts": 397,
+      "shift_px": [
+        2.2,
+        0.0
+      ],
+      "rotation_deg": 0.0,
+      "bbox_full": [
+        2034,
+        1447,
+        2283,
+        1644
+      ]
+    },
+    {
+      "name": "large_washer_1",
+      "value": 10,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.468,
+      "appearance_z": 1.15,
+      "appearance_peers": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "visible_px_full": 22710,
+      "raw_px_full": 23535,
+      "n_outline_pts": 455,
+      "shift_px": [
+        -6.7,
+        -6.7
+      ],
+      "rotation_deg": -5.0,
+      "bbox_full": [
+        2654,
+        892,
+        2930,
+        1145
+      ]
+    },
+    {
+      "name": "M10_nuts_5",
+      "value": 11,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 291,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M10_nuts_4",
+      "value": 12,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 212,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M10_nuts_3",
+      "value": 13,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 201,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M10_nuts_2",
+      "value": 14,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 74,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M10_nuts_1",
+      "value": 15,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 105,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M8_nuts_3",
+      "value": 16,
+      "status": "PRESENT",
+      "confidence": "low",
+      "reason": "outline found in the photo",
+      "outline_score": 0.34,
+      "appearance_z": null,
+      "appearance_peers": [],
+      "visible_px_full": 6538,
+      "raw_px_full": 6975,
+      "n_outline_pts": 144,
+      "shift_px": [
+        4.5,
+        4.5
+      ],
+      "rotation_deg": 10.0,
+      "bbox_full": [
+        2574,
+        643,
+        2641,
+        755
+      ]
+    },
+    {
+      "name": "M8_nuts_6",
+      "value": 17,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 268,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M8_nuts_5",
+      "value": 18,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 115,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M8_nuts_4",
+      "value": 19,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 86,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M8_nuts_1",
+      "value": 20,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 398,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "M8_nuts_2",
+      "value": 21,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 110,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.019",
+      "value": 22,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.543,
+      "appearance_z": 1.4,
+      "appearance_peers": [
+        23,
+        24,
+        25,
+        26
+      ],
+      "visible_px_full": 20251,
+      "raw_px_full": 20258,
+      "n_outline_pts": 210,
+      "shift_px": [
+        4.5,
+        4.5
+      ],
+      "rotation_deg": 15.0,
+      "bbox_full": [
+        2585,
+        1902,
+        2755,
+        2056
+      ]
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.020",
+      "value": 23,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.578,
+      "appearance_z": 1.93,
+      "appearance_peers": [
+        22,
+        24,
+        25,
+        26
+      ],
+      "visible_px_full": 25003,
+      "raw_px_full": 25017,
+      "n_outline_pts": 237,
+      "shift_px": [
+        2.2,
+        -6.7
+      ],
+      "rotation_deg": -20.0,
+      "bbox_full": [
+        2072,
+        1485,
+        2251,
+        1667
+      ]
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.021",
+      "value": 24,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.521,
+      "appearance_z": 1.58,
+      "appearance_peers": [
+        22,
+        23,
+        25,
+        26
+      ],
+      "visible_px_full": 31059,
+      "raw_px_full": 31116,
+      "n_outline_pts": 257,
+      "shift_px": [
+        -4.5,
+        4.5
+      ],
+      "rotation_deg": -10.0,
+      "bbox_full": [
+        2695,
+        943,
+        2910,
+        1136
+      ]
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.017",
+      "value": 25,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.56,
+      "appearance_z": 1.71,
+      "appearance_peers": [
+        22,
+        23,
+        24,
+        26
+      ],
+      "visible_px_full": 31872,
+      "raw_px_full": 31873,
+      "n_outline_pts": 268,
+      "shift_px": [
+        -9.0,
+        9.0
+      ],
+      "rotation_deg": 20.0,
+      "bbox_full": [
+        1440,
+        974,
+        1631,
+        1185
+      ]
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.018",
+      "value": 26,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo; appearance consistent with its siblings",
+      "outline_score": 0.569,
+      "appearance_z": 0.7,
+      "appearance_peers": [
+        22,
+        23,
+        24,
+        25
+      ],
+      "visible_px_full": 20271,
+      "raw_px_full": 20299,
+      "n_outline_pts": 218,
+      "shift_px": [
+        -2.2,
+        2.2
+      ],
+      "rotation_deg": 0.0,
+      "bbox_full": [
+        1546,
+        1949,
+        1700,
+        2108
+      ]
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.003",
+      "value": 27,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo",
+      "outline_score": 0.616,
+      "appearance_z": null,
+      "appearance_peers": [
+        32
+      ],
+      "visible_px_full": 3126,
+      "raw_px_full": 3107,
+      "n_outline_pts": 125,
+      "shift_px": [
+        4.5,
+        0.0
+      ],
+      "rotation_deg": 5.0,
+      "bbox_full": [
+        1232,
+        900,
+        1266,
+        1030
+      ]
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.004",
+      "value": 28,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "only stray pixels in the CAD mask (hidden or too small to judge in this view)",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 18,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.001",
+      "value": 29,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "not in the CAD mask for this view",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 0,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.002",
+      "value": 30,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "not in the CAD mask for this view",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 0,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.027",
+      "value": 31,
+      "status": "NOT_VISIBLE",
+      "confidence": "n/a",
+      "reason": "not in the CAD mask for this view",
+      "outline_score": null,
+      "appearance_z": null,
+      "appearance_peers": null,
+      "visible_px_full": 0,
+      "raw_px_full": 0,
+      "n_outline_pts": 0,
+      "shift_px": null,
+      "rotation_deg": null,
+      "bbox_full": null
+    },
+    {
+      "name": "hex nut style 1 gradeab_iso-7_BRep_1.028",
+      "value": 32,
+      "status": "PRESENT",
+      "confidence": "high",
+      "reason": "outline found in the photo",
+      "outline_score": 0.68,
+      "appearance_z": null,
+      "appearance_peers": [
+        27
+      ],
+      "visible_px_full": 5585,
+      "raw_px_full": 5722,
+      "n_outline_pts": 125,
+      "shift_px": [
+        2.2,
+        4.5
+      ],
+      "rotation_deg": 5.0,
+      "bbox_full": [
+        2489,
+        670,
+        2585,
+        730
+      ]
+    }
+  ],
+  "summary": {
+    "PRESENT": 14,
+    "ABSENT": 0,
+    "NOT_VISIBLE": 18
+  }
+}

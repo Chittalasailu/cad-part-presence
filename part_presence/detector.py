@@ -1,0 +1,260 @@
+"""Part presence check: is each part from the CAD model visible in the real photo?
+
+Pipeline (per real image)
+  1. Load the photo, the CAD render, the label mask and the part list.
+  2. Clean the mask (renderers leave stray anti-aliasing pixels) and build,
+     for each part, the outline it draws on top of whatever is behind it.
+  3. Align the CAD view to the photo with a similarity transform fitted by
+     oriented chamfer matching (outline points onto photo edges).
+  4. Cue A, outline evidence: for each part, the fraction of its outline
+     where the photo has an edge of matching orientation that peaks on the
+     outline itself. A small shift and rotation search absorbs residual
+     misalignment and nuts that are turned differently from the model.
+  5. Cue B, sibling appearance: copies of the same part type that are
+     really there look alike in the photo. A copy whose colour or texture
+     stands out from its confidently detected siblings is suspect.
+  6. Decision:
+       outline score < outline_threshold                 -> ABSENT
+       sibling outlier (z > appearance_z) and outline
+       evidence is not overwhelming                      -> ABSENT
+       otherwise                                         -> PRESENT
+     Parts with no usable pixels in the CAD mask for this view are
+     NOT_VISIBLE: a single photo cannot confirm them either way.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Dict, List
+
+import cv2
+import numpy as np
+
+from .appearance import region_features, sibling_outlier_scores
+from .edges import color_gradient, oriented_edge_stack
+from .io_utils import Part, imread_bgr, load_part_map, read_label_mask
+from .masks import PartGeometry, build_geometry
+from .registration import estimate_similarity, to_full_res, warp_image, warp_labels
+
+PRESENT = "PRESENT"
+ABSENT = "ABSENT"
+NOT_VISIBLE = "NOT_VISIBLE"
+
+
+@dataclass
+class Config:
+    work_max_dim: int = 1800         # processing resolution (longest side, px)
+    n_bins: int = 8                  # orientation bins for edge matching
+    edge_tol_px: int = 2             # positional tolerance of an edge hit (working px)
+    ridge_offset: float = 0.12       # "beside the outline" samples, as a fraction of part diameter
+    ridge_ratio: float = 1.0         # outline edge must be >= this x the strongest side sample
+    outline_threshold: float = 0.30  # cue A: minimum outline score for PRESENT
+    outline_strong: float = 0.70     # cue A this high overrides an appearance outlier
+    appearance_z: float = 3.0        # cue B: robust z-score that marks a sibling outlier
+    margin: float = 0.08             # outline scores within this of the threshold are low confidence
+    register: bool = True
+
+
+@dataclass
+class PartResult:
+    name: str
+    value: int
+    status: str
+    confidence: str
+    reason: str = ""
+    outline_score: float | None = None    # cue A
+    appearance_z: float | None = None     # cue B (None = no comparable siblings)
+    appearance_peers: list | None = None
+    visible_px_full: int = 0
+    raw_px_full: int = 0
+    n_outline_pts: int = 0
+    shift_px: tuple | None = None         # best local (dx, dy) after global alignment, full-res px
+    rotation_deg: float | None = None     # best in-plane rotation found for the outline
+    bbox_full: tuple | None = None        # x0, y0, x1, y1 in the photo, full-res px
+
+
+@dataclass
+class ImageResult:
+    real_path: str
+    cad_path: str
+    mask_path: str
+    json_path: str
+    registration: dict
+    parts: List[PartResult] = field(default_factory=list)
+
+    def summary(self) -> dict:
+        s = {PRESENT: 0, ABSENT: 0, NOT_VISIBLE: 0}
+        for p in self.parts:
+            s[p.status] += 1
+        return s
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["summary"] = self.summary()
+        return d
+
+
+class PresenceDetector:
+    def __init__(self, cfg: Config | None = None):
+        self.cfg = cfg or Config()
+
+    # ------------------------------------------------------------------ setup
+    @staticmethod
+    def load(real_path, cad_path, mask_path, json_path):
+        real = imread_bgr(real_path)
+        cad = imread_bgr(cad_path)
+        labels = read_label_mask(mask_path)
+        parts = load_part_map(json_path)
+        H, W = real.shape[:2]
+        if cad.shape[:2] != (H, W):
+            cad = cv2.resize(cad, (W, H), interpolation=cv2.INTER_AREA)
+        if labels.shape != (H, W):
+            labels = cv2.resize(labels.astype(np.float32), (W, H),
+                                interpolation=cv2.INTER_NEAREST).astype(np.int32)
+        return real, cad, labels, parts
+
+    # ------------------------------------------------------------------- main
+    def run(self, real_path, cad_path, mask_path, json_path) -> ImageResult:
+        cfg = self.cfg
+        real, cad, labels, parts = self.load(real_path, cad_path, mask_path, json_path)
+        H, W = real.shape[:2]
+        s = cfg.work_max_dim / max(H, W)
+        wh, ww = int(round(H * s)), int(round(W * s))
+        real_w = cv2.resize(real, (ww, wh), interpolation=cv2.INTER_AREA)
+        mag, theta = color_gradient(real_w)
+
+        # clean mask, per-part outlines
+        geoms, label_work = build_geometry(labels, parts, s, (wh, ww))
+        tau = self._edge_threshold(mag, label_work)
+
+        # global CAD -> photo alignment
+        reg = {"method": "disabled"}
+        if cfg.register:
+            M_w, reg = estimate_similarity(geoms, mag, theta, tau, cfg.n_bins)
+            if reg["method"].startswith("oriented"):
+                M_full = to_full_res(M_w, s)
+                labels = warp_labels(labels, M_full)
+                cad = warp_image(cad, M_full, real.shape)
+                reg["matrix_full_res"] = np.round(M_full, 5).tolist()
+                geoms, label_work = build_geometry(labels, parts, s, (wh, ww))
+                tau = self._edge_threshold(mag, label_work)
+        reg["edge_threshold"] = round(tau, 3)
+
+        # cue A: outline evidence
+        stack = oriented_edge_stack(mag, theta, cfg.n_bins, cfg.edge_tol_px)
+        evidence = {p.value: self._outline_evidence(geoms.get(p.value), stack, tau) for p in parts}
+
+        # cue B: appearance against sibling copies that passed cue A
+        lab = cv2.cvtColor(real_w, cv2.COLOR_BGR2LAB).astype(np.float32)
+        feats, names, areas = {}, {}, {}
+        for p in parts:
+            ev = evidence[p.value]
+            if ev is None or ev["score"] < cfg.outline_threshold:
+                continue
+            g = geoms[p.value]
+            f = region_features(lab, mag, tau, g.mask, ev["shift"], g.diameter)
+            if f is not None:
+                feats[p.value], names[p.value], areas[p.value] = f, p.name, g.area
+        appearance = sibling_outlier_scores(feats, names, areas)
+
+        results = [self._decide(p, geoms.get(p.value), evidence[p.value], appearance.get(p.value), s)
+                   for p in parts]
+
+        # kept for visualisation and debugging
+        self._labels_full, self._cad_aligned, self._real = labels, cad, real
+        self._geoms, self._scale = geoms, s
+        self._mag, self._theta, self._tau, self._stack = mag, theta, tau, stack
+        return ImageResult(real_path, cad_path, mask_path, json_path, reg, results)
+
+    @staticmethod
+    def _edge_threshold(mag, label_work):
+        """An edge must clearly exceed the noise on the (mostly flat) part surfaces."""
+        obj = cv2.dilate((label_work > 0).astype(np.uint8), np.ones((15, 15), np.uint8)) > 0
+        noise = float(np.median(mag[obj])) if obj.any() else float(np.median(mag))
+        return max(3.0 * noise, 6.0)
+
+    # --------------------------------------------------------- cue A per part
+    def _outline_evidence(self, g: PartGeometry | None, stack, tau):
+        if g is None or not g.visible or g.points is None or len(g.points) < 12:
+            return None
+        cfg = self.cfg
+        nb, wh, ww = stack.shape
+        D = g.diameter
+        small = D < 0.08 * max(wh, ww)
+        # small parts (fasteners) may be turned freely; large parts only need a nudge
+        rots = np.deg2rad(np.arange(-30, 31, 5) if small else np.arange(-1, 1.01, 0.5)).astype(np.float32)
+        dmax = int(np.clip(round(0.04 * D), 2, 6))
+        sh = np.arange(-dmax, dmax + 1)
+        DX, DY = [a.ravel() for a in np.meshgrid(sh, sh)]
+        off = max(4.0, cfg.ridge_offset * D)
+
+        cx, cy = g.centroid
+        P = g.points - np.array([cx, cy], np.float32)
+        best = None
+        for a in rots:
+            ca, sa = np.cos(a), np.sin(a)
+            rx = P[:, 0] * ca - P[:, 1] * sa + cx
+            ry = P[:, 0] * sa + P[:, 1] * ca + cy
+            nx = g.inward[:, 0] * ca - g.inward[:, 1] * sa
+            ny = g.inward[:, 0] * sa + g.inward[:, 1] * ca
+            b = (np.round(np.mod(g.normals + a, np.pi) / (np.pi / nb)).astype(int) % nb)[None, :]
+
+            def sample(ox, oy):
+                xs = np.clip(np.round(rx[None, :] + ox[None, :] + DX[:, None]).astype(int), 0, ww - 1)
+                ys = np.clip(np.round(ry[None, :] + oy[None, :] + DY[:, None]).astype(int), 0, wh - 1)
+                return stack[b, ys, xs]
+
+            z = np.zeros_like(rx)
+            on = sample(z, z)
+            beside = np.maximum(sample(nx * off, ny * off), sample(-nx * off, -ny * off))
+            # an outline point counts when the photo has a strong edge of the right
+            # orientation there, and that edge peaks on the outline rather than
+            # belonging to some other structure a few pixels away
+            ridge = (on >= tau) & (on >= cfg.ridge_ratio * beside)
+            score = ridge.mean(1)
+            i = int(np.argmax(score))
+            if best is None or score[i] > best["score"]:
+                best = {"score": float(score[i]), "shift": (float(DX[i]), float(DY[i])), "rot": float(a)}
+        return best
+
+    # ------------------------------------------------------------- decision
+    def _decide(self, p: Part, g: PartGeometry | None, ev, app, s) -> PartResult:
+        cfg = self.cfg
+        if ev is None:
+            raw = 0 if g is None else g.raw_pixels
+            reason = ("not in the CAD mask for this view" if raw == 0 else
+                      "only stray pixels in the CAD mask (hidden or too small to judge in this view)")
+            return PartResult(p.name, p.value, NOT_VISIBLE, "n/a", reason=reason, raw_px_full=raw)
+
+        e = ev["score"]
+        z = app["outlier_score"] if app and app.get("available") else None
+        if e < cfg.outline_threshold:
+            status, reason = ABSENT, "expected outline not found in the photo"
+            conf = "high" if e < cfg.outline_threshold - cfg.margin else "low"
+        elif z is not None and z > cfg.appearance_z and e < cfg.outline_strong:
+            status = ABSENT
+            reason = (f"edges near the outline, but the region does not look like the other copies "
+                      f"of this part ({app['worst_feature']} differs, z={z:.1f})")
+            conf = "high" if z > cfg.appearance_z + 1.0 else "low"
+        else:
+            status, reason = PRESENT, "outline found in the photo"
+            conf = "high" if e >= cfg.outline_threshold + cfg.margin else "low"
+            if z is not None:
+                if z > cfg.appearance_z:
+                    reason += f"; looks different from its siblings (z={z:.1f})"
+                    conf = "low"
+                else:
+                    reason += "; appearance consistent with its siblings"
+
+        inv = 1.0 / s
+        if g.area * inv * inv < 2500 and conf == "high":
+            conf = "low"
+            reason += "; small in this view"
+        return PartResult(
+            name=p.name, value=p.value, status=status, confidence=conf, reason=reason,
+            outline_score=round(e, 3), appearance_z=None if z is None else round(z, 2),
+            appearance_peers=app.get("peers") if app else None,
+            visible_px_full=int(round(g.area * inv * inv)), raw_px_full=g.raw_pixels,
+            n_outline_pts=int(len(g.points)),
+            shift_px=(round(ev["shift"][0] * inv, 1), round(ev["shift"][1] * inv, 1)),
+            rotation_deg=round(float(np.rad2deg(ev["rot"])), 1),
+            bbox_full=tuple(int(round(v * inv)) for v in g.bbox))
