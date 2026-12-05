@@ -91,3 +91,13 @@ def test_score_uncertainty_grows_with_blur_and_shrinks_with_outline_length():
     assert d.score_se(0.35, 800, 0.5) < 0.6 * sharp
     # a missing bolt that scores 0.37 in a defocused photo must not be reported with high confidence
     assert 0.37 - d.cfg.outline_threshold < d.cfg.band_k * d.score_se(0.37, 227, 4.7)
+
+
+def test_directional_blur_catches_motion_blur():
+    img = _edges_image(1)
+    k = np.full((1, 15), 1.0 / 15, np.float32)          # horizontal camera shake, sigma about 4.3 px
+    shaken = cv2.filter2D(img, -1, k)
+    overall, worst = estimate_blur(shaken, directional=True)
+    assert worst > 3.0 and worst > overall + 1.0, (overall, worst)
+    o2, w2 = estimate_blur(img, directional=True)
+    assert w2 < 1.0

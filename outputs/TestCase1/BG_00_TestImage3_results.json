@@ -27,6 +27,7 @@
     ],
     "edge_threshold": 15.805,
     "blur_px": 0.0,
+    "blur_worst_direction_px": 0.39,
     "ridge_min_px": 4.0,
     "placement": {
       "parts_measured": 12,
@@ -111,7 +112,7 @@
       "confidence": "high",
       "reason": "outline found in the photo",
       "outline_score": 0.819,
-      "score_se": 0.019,
+      "score_se": 0.02,
       "appearance_z": null,
       "appearance_peers": [],
       "visible_px_full": 2725726,
@@ -227,7 +228,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.953,
-      "score_se": 0.036,
+      "score_se": 0.039,
       "appearance_z": 1.8,
       "appearance_peers": [
         7,
@@ -273,7 +274,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.895,
-      "score_se": 0.038,
+      "score_se": 0.041,
       "appearance_z": 0.8,
       "appearance_peers": [
         6,
@@ -318,7 +319,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.951,
-      "score_se": 0.037,
+      "score_se": 0.04,
       "appearance_z": 1.07,
       "appearance_peers": [
         6,
@@ -363,7 +364,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.961,
-      "score_se": 0.033,
+      "score_se": 0.036,
       "appearance_z": 0.6,
       "appearance_peers": [
         6,
@@ -409,7 +410,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.979,
-      "score_se": 0.03,
+      "score_se": 0.032,
       "appearance_z": 0.54,
       "appearance_peers": [
         6,
@@ -590,7 +591,7 @@
       "confidence": "high",
       "reason": "outline found in the photo",
       "outline_score": 0.476,
-      "score_se": 0.093,
+      "score_se": 0.1,
       "appearance_z": null,
       "appearance_peers": [],
       "visible_px_full": 6598,
@@ -766,7 +767,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.559,
-      "score_se": 0.076,
+      "score_se": 0.082,
       "appearance_z": 1.2,
       "appearance_peers": [
         23,
@@ -811,7 +812,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.563,
-      "score_se": 0.072,
+      "score_se": 0.077,
       "appearance_z": 1.6,
       "appearance_peers": [
         22,
@@ -856,7 +857,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.519,
-      "score_se": 0.07,
+      "score_se": 0.075,
       "appearance_z": 0.9,
       "appearance_peers": [
         22,
@@ -901,7 +902,7 @@
       "confidence": "low",
       "reason": "edges near the outline, but the region does not look like the other copies of this part (L differs, z=3.7)",
       "outline_score": 0.515,
-      "score_se": 0.068,
+      "score_se": 0.073,
       "appearance_z": 3.71,
       "appearance_peers": [
         22,
@@ -941,7 +942,7 @@
       "confidence": "high",
       "reason": "outline found in the photo; appearance consistent with its siblings",
       "outline_score": 0.548,
-      "score_se": 0.075,
+      "score_se": 0.081,
       "appearance_z": 1.06,
       "appearance_peers": [
         22,
@@ -986,7 +987,7 @@
       "confidence": "high",
       "reason": "outline found in the photo",
       "outline_score": 0.74,
-      "score_se": 0.087,
+      "score_se": 0.094,
       "appearance_z": null,
       "appearance_peers": [],
       "visible_px_full": 3236,
@@ -1135,7 +1136,7 @@
       "confidence": "high",
       "reason": "outline found in the photo",
       "outline_score": 0.516,
-      "score_se": 0.1,
+      "score_se": 0.108,
       "appearance_z": null,
       "appearance_peers": [],
       "visible_px_full": 5424,

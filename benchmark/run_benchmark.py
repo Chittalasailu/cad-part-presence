@@ -3,6 +3,7 @@
     python benchmark/run_benchmark.py              # main round, about 25 minutes on 6 cores
     python benchmark/run_benchmark.py --fresh      # fresh round: new seeds, degradations and edit sizes
     python benchmark/run_benchmark.py --round r4   # round 4: blind check of the confidence band
+    python benchmark/run_benchmark.py --round r5   # round 5: blind check of the round-4 follow-ups
     python benchmark/run_benchmark.py --quick      # a few scenarios per family, written to benchmark/quick/
 
 The main round writes benchmark/RESULTS.md, results.json and examples/; the
@@ -68,6 +69,17 @@ ROUNDS = {
                     "0.5 x part size, resizes to 82 % / 122 %). It was run once; no setting was changed after "
                     "it. Its point is the *confident* column: how many wrong presence decisions the tool "
                     "reported without a low-confidence flag."},
+    # defined after the round-4 follow-ups (worst-direction blur, appearance band); run once
+    "r5": {"seed0": 500, "perturb": scenes.PERTURBATIONS_R5, "move": 0.4, "resize": (0.84, 1.18),
+           "md": "RESULTS_r5.md", "json": "results_r5.json", "examples": "examples_r5",
+           "work": "_work_r5", "title": "Benchmark, round 5 (blind check of the round-4 follow-ups)",
+           "intro": "Defined after two follow-ups to round 4: the confidence band now uses the blur of the "
+                    "worst edge direction (so camera shake widens it) and the appearance cue has a band of its "
+                    "own. New synthetic seeds (500 onwards), photo degradations no earlier round used (defocus "
+                    "of another size, vertical and diagonal motion blur, blur plus JPEG q20, down- and "
+                    "up-sampling to a third, noise sigma 25, contrast 0.4, rotation with scaling) and other edit "
+                    "sizes (moves of 0.4 x part size, resizes to 84 % / 118 %). Run once; no setting was changed "
+                    "after it."},
 }
 
 

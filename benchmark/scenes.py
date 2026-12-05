@@ -210,6 +210,32 @@ def perturb(img: np.ndarray, kind: str) -> np.ndarray:
         H, W = img.shape[:2]
         R = cv2.getRotationMatrix2D((W / 2, H / 2), 2.0, 1.0)
         return cv2.warpAffine(img, R, (W, H), borderMode=cv2.BORDER_REFLECT)
+    elif kind == "defocus_0.5pct":
+        r = max(1, int(round(0.005 * max(img.shape[:2]))))
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)).astype(np.float32)
+        f = cv2.filter2D(f, -1, k / k.sum())
+    elif kind == "motion_blur_v":
+        n = max(3, int(round(0.012 * max(img.shape[:2]))))
+        f = cv2.filter2D(f, -1, np.full((n, 1), 1.0 / n, np.float32))
+    elif kind == "motion_blur_diag":
+        n = max(3, int(round(0.009 * max(img.shape[:2]))))
+        f = cv2.filter2D(f, -1, np.eye(n, dtype=np.float32) / n)
+    elif kind == "blur_jpeg_q20":
+        f = cv2.GaussianBlur(f, (0, 0), 0.001 * max(img.shape[:2]))
+        ok, buf = cv2.imencode(".jpg", np.clip(f, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 20])
+        return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+    elif kind == "down_up_0.33":
+        H, W = img.shape[:2]
+        small = cv2.resize(img, None, fx=0.33, fy=0.33, interpolation=cv2.INTER_AREA)
+        return cv2.resize(small, (W, H), interpolation=cv2.INTER_CUBIC)
+    elif kind == "noise_25":
+        f = f + np.random.default_rng(5).normal(0, 25, f.shape)
+    elif kind == "contrast_0.4":
+        f = 0.4 * f + 0.6 * f.mean()
+    elif kind == "rotate_scale":
+        H, W = img.shape[:2]
+        R = cv2.getRotationMatrix2D((W / 2, H / 2), -1.5, 1.03)
+        return cv2.warpAffine(img, R, (W, H), borderMode=cv2.BORDER_REFLECT)
     else:
         raise ValueError(kind)
     return np.clip(f, 0, 255).astype(np.uint8)
@@ -223,6 +249,9 @@ PERTURBATIONS_FRESH = ["blur_0.25pct", "defocus", "motion_blur", "noise_20", "ga
 # used only by round 4 (--round r4), defined after the confidence band was added
 PERTURBATIONS_R4 = ["defocus_0.6pct", "motion_blur_h", "jpeg_q10", "down_up_0.4", "noise_15_blur", "vignette",
                     "shadow_band", "rotate_2deg"]
+# used only by round 5 (--round r5), defined after the round-4 follow-ups (directional blur, appearance band)
+PERTURBATIONS_R5 = ["defocus_0.5pct", "motion_blur_v", "motion_blur_diag", "blur_jpeg_q20", "down_up_0.33",
+                    "noise_25", "contrast_0.4", "rotate_scale"]
 
 
 # ----------------------------------------------------------------------------- synthetic scenes

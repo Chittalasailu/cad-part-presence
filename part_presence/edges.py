@@ -36,26 +36,53 @@ def color_gradient(img_bgr: np.ndarray, sigma: float = 1.2):
     return mag.astype(np.float32), theta
 
 
-def estimate_blur(img_bgr: np.ndarray, pre_sigma: float = 1.2, probe_sigma: float = 2.5) -> float:
+def _blur_from_ratio(r: float, pre_sigma: float, probe_sigma: float) -> float:
+    s_total = probe_sigma / np.sqrt(max(r * r - 1.0, 1e-6))
+    return float(np.sqrt(max(s_total ** 2 - pre_sigma ** 2, 0.0)))
+
+
+def estimate_blur(img_bgr: np.ndarray, pre_sigma: float = 1.2, probe_sigma: float = 2.5,
+                  directional: bool = False):
     """Gaussian blur of the photo beyond pre_sigma, in px (about 0 for a sharp photo).
 
     Re-blur ratio at strong edge peaks: a step edge blurred by s has peak gradient
     proportional to 1/s, so blurring it further by p lowers the peak by
     sqrt(s^2 + p^2) / s, which gives s.
+
+    With directional=True, returns (overall, worst direction): the same estimate
+    per edge orientation (4 bins), whose maximum catches one-directional blur
+    (camera shake, motion) that the overall median dilutes with sharp edges of
+    the other orientations.
     """
     L = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32)
 
     def grad(sig):
         b = cv2.GaussianBlur(L, (0, 0), sig)
-        return np.hypot(cv2.Sobel(b, cv2.CV_32F, 1, 0), cv2.Sobel(b, cv2.CV_32F, 0, 1))
+        gx, gy = cv2.Sobel(b, cv2.CV_32F, 1, 0), cv2.Sobel(b, cv2.CV_32F, 0, 1)
+        return np.hypot(gx, gy), np.arctan2(gy, gx)
 
-    g1, g2 = grad(pre_sigma), grad(float(np.hypot(pre_sigma, probe_sigma)))
+    (g1, th), (g2, _) = grad(pre_sigma), grad(float(np.hypot(pre_sigma, probe_sigma)))
     peak = (g1 >= cv2.dilate(g1, np.ones((5, 5), np.uint8))) & (g1 >= np.percentile(g1, 99.5)) & (g1 > 0)
     if peak.sum() < 50:
-        return 0.0
-    r = float(np.median(g1[peak] / np.maximum(g2[peak], 1e-6)))
-    s_total = probe_sigma / np.sqrt(max(r * r - 1.0, 1e-6))
-    return float(np.sqrt(max(s_total ** 2 - pre_sigma ** 2, 0.0)))
+        return (0.0, 0.0) if directional else 0.0
+    ratio = g1[peak] / np.maximum(g2[peak], 1e-6)
+    overall = _blur_from_ratio(float(np.median(ratio)), pre_sigma, probe_sigma)
+    if not directional:
+        return overall
+    # per orientation, the strongest edges *of that orientation*: blurred edges are weaker, so a
+    # global strength cut would keep only the sharp orientations
+    nms = (g1 >= cv2.dilate(g1, np.ones((5, 5), np.uint8))) & (g1 > 0)
+    bins = (np.round(np.mod(th, np.pi) / (np.pi / 4)).astype(int)) % 4
+    worst = overall
+    for k in range(4):
+        cand = nms & (bins == k)
+        if cand.sum() < 200:
+            continue
+        sel = cand & (g1 >= np.percentile(g1[cand], 97.0))
+        if sel.sum() >= 30:
+            rk = float(np.median(g1[sel] / np.maximum(g2[sel], 1e-6)))
+            worst = max(worst, _blur_from_ratio(rk, pre_sigma, probe_sigma))
+    return overall, worst
 
 
 def oriented_edge_stack(mag: np.ndarray, theta: np.ndarray, n_bins: int = 8,

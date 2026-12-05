@@ -26,6 +26,9 @@ Pipeline (per real image)
      so a blurred photo has fewer independent samples per outline and a
      wider error. A decision whose score lies within band_k standard errors
      of the threshold (and at least `margin`) is reported as low confidence.
+     The blur used here is the worst over edge orientations, so one-directional
+     blur (camera shake) widens the error too. An appearance z within
+     appearance_band of its limit, on either side, is low confidence as well.
 """
 from __future__ import annotations
 
@@ -64,6 +67,7 @@ class Config:
     appearance_z: float = 3.0        # cue B: robust z-score that marks a sibling outlier
     margin: float = 0.08             # outline scores within this of the threshold are low confidence...
     band_k: float = 1.5              # ...or within this many standard errors of it (step 7 above)
+    appearance_band: float = 1.0     # appearance z within this of appearance_z is low confidence (both sides)
     free_rotation_max_size: float = 0.08  # parts smaller than this (fraction of image) may be turned...
     free_rotation_min_symmetry: float = 0.75  # ...if they look alike when turned 30 deg (nuts, bolt heads)
     small_part_rotation_deg: float = 10.0  # rotation slack for other small parts (perspective differences)
@@ -197,7 +201,7 @@ class PresenceDetector:
         wh, ww = int(round(H * s)), int(round(W * s))
         real_w = cv2.resize(real, (ww, wh), interpolation=cv2.INTER_AREA)
         mag, theta = color_gradient(real_w)
-        blur = estimate_blur(real_w)
+        blur, blur_worst = estimate_blur(real_w, directional=True)
         if cfg.blur_adapt:
             # a blurred edge is spread over several px: sample "beside the outline" clear of it
             cfg = replace(cfg, ridge_min_px=max(cfg.ridge_min_px, 2.0 + cfg.blur_ridge_k * blur))
@@ -221,6 +225,7 @@ class PresenceDetector:
                 tau = self._edge_threshold(mag, label_work)
         reg["edge_threshold"] = round(tau, 3)
         reg["blur_px"] = round(blur, 2)
+        reg["blur_worst_direction_px"] = round(blur_worst, 2)
         reg["ridge_min_px"] = round(cfg.ridge_min_px, 2)
 
         # cue A: outline evidence
@@ -239,7 +244,7 @@ class PresenceDetector:
                 feats[p.value], names[p.value], areas[p.value] = f, p.name, g.area
         appearance = sibling_outlier_scores(feats, names, areas, cfg.appearance_z)
 
-        results = [self._decide(p, geoms.get(p.value), evidence[p.value], appearance.get(p.value), s, blur)
+        results = [self._decide(p, geoms.get(p.value), evidence[p.value], appearance.get(p.value), s, blur_worst)
                    for p in parts]
         if cfg.check_placement:
             sharp = oriented_edge_stack(mag, theta, cfg.n_bins, 1)   # for measuring, not for finding
@@ -307,13 +312,16 @@ class PresenceDetector:
             status = ABSENT
             reason = (f"edges near the outline, but the region does not look like the other copies "
                       f"of this part ({app['worst_feature']} differs, z={z:.1f})")
-            conf = "high" if z > cfg.appearance_z + 1.0 else "low"
+            conf = "high" if z > cfg.appearance_z + cfg.appearance_band else "low"
         else:
             status, reason = PRESENT, "outline found in the photo"
             conf = "high" if e >= cfg.outline_threshold + band else "low"
             if z is not None:
                 if z > cfg.appearance_z:
                     reason += f"; looks different from its siblings (z={z:.1f})"
+                    conf = "low"
+                elif z > cfg.appearance_z - cfg.appearance_band:
+                    reason += f"; appearance close to the sibling-outlier limit (z={z:.1f})"
                     conf = "low"
                 else:
                     reason += "; appearance consistent with its siblings"
