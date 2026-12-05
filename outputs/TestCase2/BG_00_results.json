@@ -25,7 +25,27 @@
         29.63405990600586
       ]
     ],
-    "edge_threshold": 6.613
+    "edge_threshold": 6.613,
+    "placement": {
+      "parts_measured": 4,
+      "drift_model": [
+        [
+          1.0110000371932983,
+          -0.01080000028014183,
+          -1.0307999849319458
+        ],
+        [
+          0.01080000028014183,
+          1.0110000371932983,
+          -14.18850040435791
+        ]
+      ],
+      "location_uncertainty": 0.255,
+      "location_judgeable": false,
+      "size_uncertainty": null,
+      "size_judgeable": false,
+      "position_tol": 0.15
+    }
   },
   "parts": [
     {
@@ -42,7 +62,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Side cover-1",
@@ -66,7 +96,17 @@
         635,
         1904,
         1325
-      ]
+      ],
+      "placement": null,
+      "placement_reason": "large part: it defines the global alignment, so it is the reference",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Large_washer-2",
@@ -82,7 +122,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Large_washer-3",
@@ -98,7 +148,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Large_washer-4",
@@ -114,7 +174,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Large_washer-5",
@@ -130,7 +200,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Large_washer-1",
@@ -146,7 +226,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Small_Washer_2",
@@ -162,7 +252,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Small_Washer_1",
@@ -178,7 +278,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M10_5",
@@ -194,7 +304,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M10_4",
@@ -210,7 +330,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M10_3",
@@ -226,7 +356,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M10_2",
@@ -242,7 +382,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M10_1",
@@ -258,7 +408,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Bolts_M10_5",
@@ -282,7 +442,23 @@
         1343,
         595,
         1477
-      ]
+      ],
+      "placement": "CANNOT_JUDGE",
+      "placement_reason": "location uncertainty +/-25% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
+      "placement_score": 0.81,
+      "offset_px": [
+        12.3,
+        1.9
+      ],
+      "offset_rel": 0.174,
+      "size_ratio": 1.175,
+      "size_gain": 0.19,
+      "placement_uncertainty": 0.255,
+      "found_offset_px": [
+        1.6,
+        0.8
+      ],
+      "found_scale": 1.175
     },
     {
       "name": "Bolts_M10_4",
@@ -298,7 +474,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Bolts_M10_3",
@@ -314,7 +500,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Bolts_M10_2",
@@ -330,7 +526,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Bolts_M10_1",
@@ -354,7 +560,23 @@
         435,
         548,
         577
-      ]
+      ],
+      "placement": "CANNOT_JUDGE",
+      "placement_reason": "location uncertainty +/-25% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
+      "placement_score": 0.805,
+      "offset_px": [
+        -5.9,
+        -7.8
+      ],
+      "offset_rel": 0.128,
+      "size_ratio": 1.137,
+      "size_gain": 0.005,
+      "placement_uncertainty": 0.255,
+      "found_offset_px": [
+        -7.3,
+        -19.3
+      ],
+      "found_scale": 1.137
     },
     {
       "name": "Nuts_M8_6",
@@ -370,7 +592,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M8_5",
@@ -386,7 +618,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M8_4",
@@ -402,7 +644,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M8_3",
@@ -418,7 +670,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M8_2",
@@ -434,7 +696,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Nuts_M8_1",
@@ -450,7 +722,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Bolts_M8_6",
@@ -466,7 +748,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Bolts_M8_5",
@@ -482,7 +774,17 @@
       "n_outline_pts": 0,
       "shift_px": null,
       "rotation_deg": null,
-      "bbox_full": null
+      "bbox_full": null,
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Bolts_M8_4",
@@ -506,7 +808,23 @@
         1175,
         1198,
         1306
-      ]
+      ],
+      "placement": "CANNOT_JUDGE",
+      "placement_reason": "location uncertainty +/-25% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
+      "placement_score": 0.707,
+      "offset_px": [
+        -2.3,
+        1.7
+      ],
+      "offset_rel": 0.023,
+      "size_ratio": 0.95,
+      "size_gain": 0.0,
+      "placement_uncertainty": 0.255,
+      "found_offset_px": [
+        -4.8,
+        4.8
+      ],
+      "found_scale": 0.95
     },
     {
       "name": "Bolts_M8_3",
@@ -530,7 +848,23 @@
         1167,
         1867,
         1296
-      ]
+      ],
+      "placement": "CANNOT_JUDGE",
+      "placement_reason": "location uncertainty +/-25% of part size exceeds the 15% tolerance; so size is not judged either in this photo (CAD view and photo viewpoint differ)",
+      "placement_score": 0.76,
+      "offset_px": [
+        -4.1,
+        4.2
+      ],
+      "offset_rel": 0.049,
+      "size_ratio": 0.938,
+      "size_gain": 0.0,
+      "placement_uncertainty": 0.255,
+      "found_offset_px": [
+        0.8,
+        14.5
+      ],
+      "found_scale": 0.938
     },
     {
       "name": "Bolts_M8_2",
@@ -554,7 +888,17 @@
         664,
         1190,
         796
-      ]
+      ],
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Bolts_M8_1",
@@ -578,7 +922,17 @@
         666,
         1880,
         798
-      ]
+      ],
+      "placement": null,
+      "placement_reason": "",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     },
     {
       "name": "Box",
@@ -602,7 +956,17 @@
         311,
         2355,
         1619
-      ]
+      ],
+      "placement": null,
+      "placement_reason": "large part: it defines the global alignment, so it is the reference",
+      "placement_score": null,
+      "offset_px": null,
+      "offset_rel": null,
+      "size_ratio": null,
+      "size_gain": null,
+      "placement_uncertainty": null,
+      "found_offset_px": null,
+      "found_scale": null
     }
   ],
   "input_check": {
@@ -614,5 +978,11 @@
     "PRESENT": 6,
     "ABSENT": 2,
     "NOT_VISIBLE": 24
+  },
+  "placement_summary": {
+    "OK": 0,
+    "MISPLACED": 0,
+    "WRONG_SIZE": 0,
+    "CANNOT_JUDGE": 4
   }
 }

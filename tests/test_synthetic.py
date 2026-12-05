@@ -99,3 +99,36 @@ def test_outputs_render(scene):
     assert set(out) == {"real_annotated", "cad_annotated", "absent_only", "panel"}
     for img in out.values():
         assert img.ndim == 3 and img.shape[2] == 3 and img.size > 0
+
+
+# --------------------------------------------------------------------------- Problem 2 prototype
+def _bench_scene(tmp_path_factory, kind):
+    import sys
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), os.pardir, "benchmark"))
+    import scenes
+    d = tmp_path_factory.mktemp(kind)
+    info = scenes.synthetic_scene(str(d), 3, kind)
+    p = info["paths"]
+    res, _ = PresenceDetector().detect(p["real"], p["cad"], p["mask"], p["json"])
+    return info, {q.value: q for q in res.parts}, res
+
+
+@pytest.mark.parametrize("kind,verdict", [("move_large", "MISPLACED"), ("resize_1.20", "WRONG_SIZE"),
+                                          ("nut_0.80", "WRONG_SIZE")])
+def test_placement_flags_the_edited_part_only(tmp_path_factory, kind, verdict):
+    info, parts, res = _bench_scene(tmp_path_factory, kind)
+    assert res.registration["placement"]["location_judgeable"], res.registration["placement"]
+    for v in info["modified"]:
+        assert parts[v].status == PRESENT and parts[v].placement == verdict, parts[v]
+    for v, q in parts.items():
+        if v not in info["modified"] and q.placement is not None:
+            assert q.placement == "OK", q
+
+
+def test_moved_part_offset_is_measured(tmp_path_factory):
+    import numpy as np
+    info, parts, _ = _bench_scene(tmp_path_factory, "move_large")
+    applied = np.hypot(*info["applied"]["offset_cad_px"])
+    for v in info["modified"]:
+        assert abs(np.hypot(*parts[v].offset_px) - applied) < 0.15 * applied, (parts[v].offset_px, applied)

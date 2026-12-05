@@ -1,0 +1,309 @@
+"""Benchmark on scenarios that were not used while the method was developed.
+
+    python benchmark/run_benchmark.py              # full run, about 10 minutes on 6 cores
+    python benchmark/run_benchmark.py --quick      # a few scenarios per family
+
+Writes benchmark/RESULTS.md, benchmark/results.json and example images in
+benchmark/examples/. Generated inputs go to benchmark/_work/ (not committed).
+See scenes.py for how the scenarios are made.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sys
+import time
+from multiprocessing import Pool
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path[:0] = [ROOT, HERE]
+
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+
+import scenes  # noqa: E402
+from part_presence.detector import ABSENT, NOT_VISIBLE, PRESENT, PresenceDetector  # noqa: E402
+from part_presence.io_utils import discover_cases, imwrite  # noqa: E402
+
+WORK = os.path.join(HERE, "_work")
+EXAMPLES = os.path.join(HERE, "examples")
+FLAGS = ("MISPLACED", "WRONG_SIZE")
+
+
+# ----------------------------------------------------------------------------- building scenarios
+def photo_scenarios(data_root: str, gt: dict, quick: bool) -> list:
+    out = []
+    cases = {c.name: c for c in discover_cases(data_root)}
+    # global degradations of every supplied photo
+    for case in cases.values():
+        for real in case.real_paths:
+            key = f"{case.name}/{os.path.basename(real)}"
+            if key not in gt:
+                continue
+            img = cv2.imdecode(np.fromfile(real, np.uint8), cv2.IMREAD_COLOR)
+            kinds = scenes.PERTURBATIONS[:3] if quick else scenes.PERTURBATIONS
+            for kind in kinds:
+                sid = f"photo_degrade__{case.name}_{os.path.splitext(os.path.basename(real))[0]}__{kind}"
+                path = os.path.join(WORK, sid + ".png")
+                imwrite(path, scenes.perturb(img, kind))
+                out.append({"id": sid, "family": "photo_degrade", "kind": kind,
+                            "paths": {"real": path, "cad": case.cad_path, "mask": case.mask_path, "json": case.json_path},
+                            "base_absent": sorted(gt[key]), "modified": [], "expect_absent": sorted(gt[key])})
+    # local edits on the two reference photos
+    for cname in ("TestCase1", "TestCase2"):
+        case = cases[cname]
+        real = [r for r in case.real_paths if os.path.basename(r) == "BG_00.png"][0]
+        base = set(gt[f"{cname}/BG_00.png"])
+        res, ctx = PresenceDetector().detect(real, case.cad_path, case.mask_path, case.json_path)
+        status = {p.value: p.status for p in res.parts}
+        maxdim = max(ctx.work_size)
+        small = [v for v, g in ctx.geoms.items() if g.visible and status.get(v) == PRESENT
+                 and g.diameter < 0.08 * maxdim]
+        large = {v for v, g in ctx.geoms.items() if g.visible and g.diameter >= 0.08 * maxdim}
+        if quick:
+            small = small[:3]
+        img = ctx.real
+        paths = {"cad": case.cad_path, "mask": case.mask_path, "json": case.json_path}
+        for v in small:
+            unit = [v] + [c for c in scenes.descendants(ctx.geoms, v) if status.get(c) == PRESENT]
+            um = scenes.unit_mask(ctx, unit)
+            D = scenes.unit_diameter_full(ctx, v)
+            tag = f"{cname}_part{v}"
+            edits = [("photo_remove", "remove", scenes.inpaint(img, um, D), {})]
+            top = set(ctx.geoms[v].parents) <= large
+            if top:
+                d = scenes.free_direction(ctx, unit, 0.6 * ctx.geoms[v].diameter)
+                if d is not None:
+                    dx, dy = d[0] / ctx.scale, d[1] / ctx.scale
+                    M = np.float32([[1, 0, dx], [0, 1, dy]])
+                    edits.append(("photo_move", "move", scenes.paste(scenes.inpaint(img, um, D), img, um, M, D),
+                                  {"offset_px": [round(dx, 1), round(dy, 1)]}))
+                cy, cx = [float(np.mean(a)) for a in np.nonzero(um)]
+                for f in (0.80, 1.25):
+                    M = cv2.getRotationMatrix2D((cx, cy), 0.0, f)
+                    bg = scenes.inpaint(img, um, D) if f < 1 else img
+                    edits.append(("photo_resize", f"resize_{f:.2f}", scenes.paste(bg, img, um, M, D),
+                                  {"size_ratio": f}))
+            for fam, kind, edited, applied in edits:
+                sid = f"{fam}__{tag}__{kind}"
+                path = os.path.join(WORK, sid + ".png")
+                imwrite(path, edited)
+                out.append({"id": sid, "family": fam, "kind": kind, "paths": {"real": path, **paths},
+                            "base_absent": sorted(base), "modified": sorted(unit),
+                            "expect_absent": sorted(base | set(unit)) if fam == "photo_remove" else sorted(base),
+                            "applied": applied})
+    return out
+
+
+SYN_KINDS = ["none", "remove", "move_small", "move_large", "resize_0.80", "resize_1.20", "nut_0.80"]
+
+
+SEED0 = 100   # seeds below 100 were used while developing the placement check; the benchmark never uses them
+
+
+def synthetic_scenarios(n_seeds: int) -> list:
+    out = []
+    for seed in range(SEED0, SEED0 + n_seeds):
+        for kind in SYN_KINDS:
+            sid = f"synthetic__seed{seed:03d}__{kind}"
+            info = scenes.synthetic_scene(os.path.join(WORK, sid), seed, kind)
+            out.append({"id": sid, "family": "synthetic_" + kind.split("_")[0] if not kind.startswith("move")
+                        else "synthetic_" + kind, "kind": kind, "paths": info["paths"], "base_absent": [],
+                        "modified": info["modified"], "expect_absent": info["expect_absent"],
+                        "expect_placement": info["expect_placement"], "applied": info["applied"]})
+    return out
+
+
+# ----------------------------------------------------------------------------- running
+def run_one(scn: dict) -> dict:
+    cv2.setNumThreads(1)
+    p = scn["paths"]
+    t = time.time()
+    res, ctx = PresenceDetector().detect(p["real"], p["cad"], p["mask"], p["json"])
+    if scn.get("example"):
+        from part_presence.visualize import make_outputs
+        imgs = make_outputs(ctx, res, scn["id"].replace("__", " / "))
+        imwrite(os.path.join(EXAMPLES, scn["id"] + ".jpg"), imgs["panel"], quality=85)
+    parts = {str(q.value): {"name": q.name, "status": q.status, "placement": q.placement,
+                            "offset_px": q.offset_px, "offset_rel": q.offset_rel, "size_ratio": q.size_ratio}
+             for q in res.parts}
+    return {"id": scn["id"], "seconds": round(time.time() - t, 1), "parts": parts,
+            "placement": res.registration.get("placement")}
+
+
+# ----------------------------------------------------------------------------- scoring
+def score(scn: dict, out: dict) -> dict:
+    parts = out["parts"]
+    fam = scn["family"]
+    modified = set(scn["modified"])
+    exp_absent = set(scn["expect_absent"])
+    exp_place = {int(k): v for k, v in scn.get("expect_placement", {}).items()}
+    r = {"mod_n": 0, "mod_flagged": 0, "mod_exact": 0, "unmod_n": 0, "unmod_presence_wrong": 0,
+         "unmod_false_flag": 0, "unmod_cannot_judge": 0, "errors": [], "measure": []}
+    for k, q in parts.items():
+        v = int(k)
+        if q["status"] == NOT_VISIBLE:
+            continue
+        flagged = q["status"] == ABSENT or q["placement"] in FLAGS
+        if v in modified:
+            r["mod_n"] += 1
+            r["mod_flagged"] += flagged
+            if v in exp_absent:
+                exact = q["status"] == ABSENT
+            elif v in exp_place:
+                exact = q["status"] == PRESENT and q["placement"] == exp_place[v]
+            elif fam == "photo_move":
+                exact = q["placement"] == "MISPLACED"
+            elif fam == "photo_resize":
+                exact = q["placement"] == "WRONG_SIZE"
+            else:
+                exact = not flagged
+            r["mod_exact"] += exact
+            if not flagged:
+                r["errors"].append(f"#{v} {q['name']}: modified, reported {q['status']}/{q['placement']}")
+            if exact and q["placement"] == "MISPLACED" and "offset_cad_px" in scn.get("applied", {}):
+                a = np.hypot(*scn["applied"]["offset_cad_px"])
+                r["measure"].append(("offset", abs(np.hypot(*q["offset_px"]) - a), a))
+            if exact and q["placement"] == "WRONG_SIZE" and "size_ratio" in scn.get("applied", {}):
+                r["measure"].append(("size", abs(q["size_ratio"] - scn["applied"]["size_ratio"]), None))
+        else:
+            r["unmod_n"] += 1
+            wrong = (q["status"] == ABSENT) != (v in exp_absent)
+            r["unmod_presence_wrong"] += wrong
+            r["unmod_false_flag"] += q["placement"] in FLAGS
+            r["unmod_cannot_judge"] += q["placement"] == "CANNOT_JUDGE"
+            if wrong or q["placement"] in FLAGS:
+                r["errors"].append(f"#{v} {q['name']}: unmodified, reported {q['status']}/{q['placement']}")
+    return r
+
+
+FAMILY_TEXT = {
+    "photo_degrade": ("Supplied photos, global degradation", "-"),
+    "photo_remove": ("Supplied photos, part removed (inpainted)", "ABSENT"),
+    "photo_move": ("Supplied photos, part moved 0.6 x its size", "ABSENT or MISPLACED"),
+    "photo_resize": ("Supplied photos, part resized to 80 % / 125 %", "ABSENT or WRONG_SIZE"),
+    "synthetic_none": ("Synthetic, nothing changed", "-"),
+    "synthetic_remove": ("Synthetic, washer + nut removed", "ABSENT"),
+    "synthetic_move_small": ("Synthetic, washer + nut moved 0.3 x washer size", "PRESENT + MISPLACED"),
+    "synthetic_move_large": ("Synthetic, washer + nut moved 0.6 x washer size", "PRESENT + MISPLACED"),
+    "synthetic_resize": ("Synthetic, washer + nut scaled to 80 % / 120 %", "PRESENT + WRONG_SIZE"),
+    "synthetic_nut": ("Synthetic, nut alone scaled to 80 % (wrong nut size)", "PRESENT + WRONG_SIZE"),
+}
+
+
+def write_report(scns, outs, path_md, path_json, wall):
+    by_id = {o["id"]: o for o in outs}
+    fams = {}
+    rows = []
+    for scn in scns:
+        out = by_id[scn["id"]]
+        r = score(scn, out)
+        f = fams.setdefault(scn["family"], {"n": 0, "mod_n": 0, "mod_flagged": 0, "mod_exact": 0, "unmod_n": 0,
+                                            "unmod_presence_wrong": 0, "unmod_false_flag": 0,
+                                            "unmod_cannot_judge": 0, "measure": [], "errors": [], "sec": []})
+        f["n"] += 1
+        f["sec"].append(out["seconds"])
+        for k in ("mod_n", "mod_flagged", "mod_exact", "unmod_n", "unmod_presence_wrong", "unmod_false_flag",
+                  "unmod_cannot_judge"):
+            f[k] += r[k]
+        f["measure"] += r["measure"]
+        f["errors"] += [f"{scn['id']}: {e}" for e in r["errors"]]
+        rows.append({"id": scn["id"], "family": scn["family"], **{k: v for k, v in r.items() if k != "measure"},
+                     "placement_model": out.get("placement")})
+
+    def pct(a, b):
+        return "-" if b == 0 else f"{a}/{b} ({100.0 * a / b:.0f} %)"
+
+    lines = ["# Benchmark: scenarios not used during development", "",
+             "Generated by `python benchmark/run_benchmark.py` (see `benchmark/scenes.py`). "
+             "None of these scenarios existed while the thresholds were chosen, and no setting was changed "
+             "after seeing these results.", "",
+             f"{len(scns)} scenarios, {sum(f['mod_n'] for f in fams.values())} edited parts, "
+             f"{sum(f['unmod_n'] for f in fams.values())} unedited part checks; wall time {wall / 60:.1f} min.", "",
+             "| Scenario family | Runs | Expected for edited parts | Edited parts flagged | Exact verdict | "
+             "Unedited parts: wrong presence | Unedited parts: false placement flag | Measurement error (median) |",
+             "|---|---|---|---|---|---|---|---|"]
+    for fam in FAMILY_TEXT:
+        if fam not in fams:
+            continue
+        f = fams[fam]
+        text, expect = FAMILY_TEXT[fam]
+        offs = [m[1] for m in f["measure"] if m[0] == "offset"]
+        sizes = [m[1] for m in f["measure"] if m[0] == "size"]
+        meas = []
+        if offs:
+            meas.append(f"offset {np.median(offs):.1f} px")
+        if sizes:
+            meas.append(f"size {np.median(sizes):.3f}")
+        lines.append(f"| {text} | {f['n']} | {expect} | {pct(f['mod_flagged'], f['mod_n'])} | "
+                     f"{pct(f['mod_exact'], f['mod_n'])} | {pct(f['unmod_presence_wrong'], f['unmod_n'])} | "
+                     f"{pct(f['unmod_false_flag'], f['unmod_n'])} | {', '.join(meas) or '-'} |")
+    lines += ["", "*Flagged* = reported ABSENT, MISPLACED or WRONG_SIZE, i.e. an operator would look at it. "
+              "*Exact* = the specific verdict in the third column. On the supplied photos the location check "
+              "reports CANNOT_JUDGE (see README), so a moved or resized part there can only be caught as "
+              "ABSENT at its CAD position or as WRONG_SIZE.", ""]
+    lines += ["## Every miss and false alarm", ""]
+    any_err = False
+    for fam in FAMILY_TEXT:
+        if fam in fams and fams[fam]["errors"]:
+            any_err = True
+            lines.append(f"**{FAMILY_TEXT[fam][0]}**")
+            lines.append("")
+            lines += [f"- {e}" for e in fams[fam]["errors"]]
+            lines.append("")
+    if not any_err:
+        lines.append("None.")
+    lines += ["", "## Example outputs", ""]
+    for scn in scns:
+        if scn.get("example"):
+            lines.append(f"- `{scn['id']}`: [examples/{scn['id']}.jpg](examples/{scn['id']}.jpg)")
+    with open(path_md, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    with open(path_json, "w", encoding="utf-8") as fh:
+        json.dump({"families": {k: {kk: vv for kk, vv in v.items() if kk not in ("measure", "sec")}
+                                for k, v in fams.items()}, "scenarios": rows}, fh, indent=1, default=float)
+    return fams
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=os.path.join(ROOT, "data"))
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument("--seeds", type=int, default=20)
+    ap.add_argument("--quick", action="store_true")
+    a = ap.parse_args()
+    shutil.rmtree(WORK, ignore_errors=True)
+    os.makedirs(WORK)
+    os.makedirs(EXAMPLES, exist_ok=True)
+    with open(os.path.join(a.data, "ground_truth.json"), encoding="utf-8") as fh:
+        gt = {k: set(v) for k, v in json.load(fh).items() if not k.startswith("_")}
+
+    t0 = time.time()
+    print("building scenarios ...", flush=True)
+    scns = photo_scenarios(a.data, gt, a.quick) + synthetic_scenarios(2 if a.quick else a.seeds)
+    seen = set()
+    for s in scns:   # one example image per family
+        if s["family"] not in seen:
+            seen.add(s["family"])
+            s["example"] = s["family"] != "photo_degrade" or s["kind"] == "darker"
+    print(f"{len(scns)} scenarios, running on {a.jobs} processes ...", flush=True)
+    with Pool(a.jobs) as pool:
+        outs = []
+        for i, o in enumerate(pool.imap_unordered(run_one, scns), 1):
+            outs.append(o)
+            if i % 10 == 0 or i == len(scns):
+                print(f"  {i}/{len(scns)}", flush=True)
+    fams = write_report(scns, outs, os.path.join(HERE, "RESULTS.md"), os.path.join(HERE, "results.json"),
+                        time.time() - t0)
+    for fam, f in fams.items():
+        print(f"{fam:24s} edited flagged {f['mod_flagged']}/{f['mod_n']}  exact {f['mod_exact']}/{f['mod_n']}  "
+              f"unedited wrong {f['unmod_presence_wrong']}/{f['unmod_n']}  false flags {f['unmod_false_flag']}")
+    print(f"done in {(time.time() - t0) / 60:.1f} min -> benchmark/RESULTS.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

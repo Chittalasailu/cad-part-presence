@@ -4,6 +4,9 @@ Design choices
   * Present = green outline + light fill. Absent = red DASHED outline + HATCHED
     fill, so the two differ by pattern as well as colour (readable for
     colour-blind viewers and in greyscale prints).
+  * Present but in the wrong place or of the wrong size (Problem 2 prototype)
+    = amber: solid outline where it was found, dashed outline where the CAD
+    puts it, and an arrow between them.
   * Colours meet WCAG AA (>= 4.5:1) for white text on the tag backgrounds.
   * Both views are cropped to the assembly, so the parts are large.
   * Tags avoid each other; a thin leader line connects a moved tag to its part.
@@ -20,12 +23,33 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from .detector import ABSENT, NOT_VISIBLE, PRESENT, DetectionContext, ImageResult
+from .placement import CANNOT_JUDGE, MISPLACED, OK, WRONG_SIZE
 
 # BGR for OpenCV, RGB for Pillow
 GREEN_BGR, RED_BGR, GREY_BGR = (55, 127, 26), (40, 40, 198), (122, 107, 95)
 GREEN, RED, GREY = (26, 127, 55), (198, 40, 40), (95, 107, 122)
 DARK, WHITE, INK = (31, 41, 51), (255, 255, 255), (31, 41, 51)
+AMBER_BGR, AMBER = (0, 92, 179), (179, 92, 0)
 STATUS_RGB = {PRESENT: GREEN, ABSENT: RED, NOT_VISIBLE: GREY}
+FLAGS = (MISPLACED, WRONG_SIZE)
+
+
+def _rgb(p) -> tuple:
+    if p.status == PRESENT and p.placement in FLAGS:
+        return AMBER
+    return STATUS_RGB[p.status]
+
+
+def placement_text(p) -> str:
+    if p.placement == MISPLACED:
+        return f"moved {np.hypot(*p.offset_px):.0f} px"
+    if p.placement == WRONG_SIZE:
+        return f"size {100 * p.size_ratio:.0f} %"
+    if p.placement == OK:
+        return "ok"
+    if p.placement == CANNOT_JUDGE:
+        return "cannot judge"
+    return "-"
 
 _FONT_CANDIDATES = {
     False: ["DejaVuSans.ttf", "segoeui.ttf", "arial.ttf", "Arial.ttf", "LiberationSans-Regular.ttf"],
@@ -84,11 +108,20 @@ def _part_mask(ctx: DetectionContext, p, use_shift: bool) -> np.ndarray | None:
     g = ctx.geoms.get(p.value)
     if g is None or not g.visible:
         return None
-    if not use_shift or not p.shift_px or (p.shift_px[0] == 0 and p.shift_px[1] == 0):
+    if not use_shift:
         return g.mask
     s = ctx.scale
+    if p.placement in FLAGS and p.found_offset_px is not None:
+        dx, dy, sc = p.found_offset_px[0] * s, p.found_offset_px[1] * s, p.found_scale or 1.0
+    elif p.shift_px:
+        dx, dy, sc = p.shift_px[0] * s, p.shift_px[1] * s, 1.0
+    else:
+        return g.mask
+    if dx == 0 and dy == 0 and sc == 1.0:
+        return g.mask
+    cx, cy = g.centroid
     H, W = g.mask.shape
-    M = np.float32([[1, 0, p.shift_px[0] * s], [0, 1, p.shift_px[1] * s]])
+    M = np.float32([[sc, 0, (1 - sc) * cx + dx], [0, sc, (1 - sc) * cy + dy]])
     return cv2.warpAffine(g.mask.astype(np.uint8), M, (W, H), flags=cv2.INTER_NEAREST) > 0
 
 
@@ -129,7 +162,9 @@ def annotate(base: np.ndarray, ctx: DetectionContext, result: ImageResult, show=
         if m is None:
             continue
         big = m.sum() > big_area
-        if p.status == PRESENT and not big:
+        if p.status == PRESENT and p.placement in FLAGS:
+            out[m] = (img[m] * 0.6 + np.array(AMBER_BGR) * 0.4).astype(np.uint8)
+        elif p.status == PRESENT and not big:
             out[m] = (img[m] * 0.68 + np.array(GREEN_BGR) * 0.32).astype(np.uint8)
         elif p.status == ABSENT:
             out[m] = (img[m] * 0.55 + np.array(RED_BGR) * 0.45).astype(np.uint8)
@@ -140,6 +175,19 @@ def annotate(base: np.ndarray, ctx: DetectionContext, result: ImageResult, show=
         if p.status == ABSENT:
             cv2.drawContours(out, cs, -1, WHITE[::-1], 5, cv2.LINE_AA)   # halo for contrast
             _dashed(out, cs, RED_BGR, 3)
+        elif p.placement in FLAGS:
+            cv2.drawContours(out, cs, -1, WHITE[::-1], 5, cv2.LINE_AA)
+            cv2.drawContours(out, cs, -1, AMBER_BGR, 3, cv2.LINE_AA)
+            g = ctx.geoms[p.value]
+            if use_shift:   # where the CAD puts it, and an arrow to where it is
+                ce, _ = cv2.findContours(g.mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+                _dashed(out, ce, AMBER_BGR, 2, dash=7, gap=5)
+                ys, xs = np.nonzero(m)
+                a = (int(g.centroid[0]), int(g.centroid[1]))
+                b = (int(xs.mean()), int(ys.mean()))
+                if np.hypot(b[0] - a[0], b[1] - a[1]) > 6:
+                    cv2.arrowedLine(out, a, b, WHITE[::-1], 5, cv2.LINE_AA, tipLength=0.25)
+                    cv2.arrowedLine(out, a, b, AMBER_BGR, 2, cv2.LINE_AA, tipLength=0.25)
         else:
             cv2.drawContours(out, cs, -1, GREEN_BGR, 2, cv2.LINE_AA)
 
@@ -163,6 +211,8 @@ def annotate(base: np.ndarray, ctx: DetectionContext, result: ImageResult, show=
         text = f"#{p.value}"
         if p.status == ABSENT:
             text += f" {short_name(p.name)} MISSING"
+        elif p.placement in FLAGS:
+            text += f" {short_name(p.name, 22)} {placement_text(p).upper()}"
         if p.confidence == "low":
             text += " ?"
         labels.append((p, text, anchor, inside))
@@ -176,15 +226,18 @@ def _draw_tags(img_bgr: np.ndarray, labels) -> np.ndarray:
     fs = max(13, int(0.016 * max(W, H)))
     placed: List[Tuple[int, int, int, int]] = []
     # absent parts first so they get the best spots
-    labels = sorted(labels, key=lambda l: (l[0].status != ABSENT, -(l[2][2] - l[2][0])))
-    occupied = [l[2] for l in labels if l[0].status == ABSENT and not l[3]]
+    def urgent(p):
+        return p.status == ABSENT or p.placement in FLAGS
+
+    labels = sorted(labels, key=lambda l: (not urgent(l[0]), -(l[2][2] - l[2][0])))
+    occupied = [l[2] for l in labels if urgent(l[0]) and not l[3]]
 
     def overlaps(r, others, pad=3):
         return any(not (r[2] + pad < o[0] or r[0] - pad > o[2] or r[3] + pad < o[1] or r[1] - pad > o[3])
                    for o in others)
 
     for p, text, (ax0, ay0, ax1, ay1), inside in labels:
-        f = font(fs + (1 if p.status == ABSENT else 0), bold=p.status == ABSENT)
+        f = font(fs + (1 if urgent(p) else 0), bold=urgent(p))
         tw, th = _text_size(d, text, f)
         bw, bh = tw + 12, th + 10
         if inside:
@@ -210,7 +263,7 @@ def _draw_tags(img_bgr: np.ndarray, labels) -> np.ndarray:
             cx, cy = int(min(max(ax1 + 6, 2), W - bw - 2)), int(min(max(ay0, 2), H - bh - 2))
             chosen = (cx, cy, cx + bw, cy + bh)
         placed.append(chosen)
-        col = STATUS_RGB[p.status]
+        col = _rgb(p)
         if not inside:
             # leader line from the tag to the nearest point of the part's box
             tx = min(max((chosen[0] + chosen[2]) // 2, ax0), ax1)
@@ -226,38 +279,51 @@ def _draw_tags(img_bgr: np.ndarray, labels) -> np.ndarray:
 
 def header(img: np.ndarray, title: str, result: ImageResult | None, legend: bool = False) -> np.ndarray:
     W = img.shape[1]
-    h = 92 if result is not None else 50
+    h = (124 if legend else 92) if result is not None else 50
     bar = Image.new("RGB", (W, h), DARK)
     d = ImageDraw.Draw(bar)
     d.text((14, 10), title, font=font(22, True), fill=WHITE)
     if result is not None:
         s = result.summary()
+        chips = [("Present", s[PRESENT], GREEN), ("Absent", s[ABSENT], RED),
+                 ("Not visible in CAD view", s[NOT_VISIBLE], GREY)]
+        pl = (result.registration or {}).get("placement")
+        if pl:
+            ps = result.placement_summary()
+            if pl.get("location_judgeable"):
+                chips.append(("Wrong place/size", ps[MISPLACED] + ps[WRONG_SIZE], AMBER))
+            else:
+                chips.append(("Place/size: cannot judge here", None, GREY))
         x = 14
-        for label, n, col in (("Present", s[PRESENT], GREEN), ("Absent", s[ABSENT], RED),
-                              ("Not visible in CAD view", s[NOT_VISIBLE], GREY)):
-            txt = f"{label}: {n}"
-            f = font(17, True)
+        f = font(17, True)
+        for label, n, col in chips:
+            txt = label if n is None else f"{label}: {n}"
             tw, th = _text_size(d, txt, f)
+            if x + tw + 16 > W - 8:
+                break
             d.rounded_rectangle((x, 46, x + tw + 16, 76), radius=5, fill=col)
             d.text((x + 8, 52), txt, font=f, fill=WHITE)
             x += tw + 26
         if legend:
             f = font(15)
-            for txt in ("dashed + hatched = missing   ? = low confidence", "hatched = missing  ? = low conf."):
-                if x + 6 + _text_size(d, txt, f)[0] + 12 <= W:
-                    d.text((x + 6, 53), txt, font=f, fill=(203, 210, 217))
+            for txt in ("green = present   red dashed + hatched = missing   amber = wrong place or size   "
+                        "? = low confidence", "red hatched = missing   amber = wrong place/size   ? = low conf."):
+                if 14 + _text_size(d, txt, f)[0] <= W - 8:
+                    d.text((14, 92), txt, font=f, fill=(203, 210, 217))
                     break
     return np.vstack([cv2.cvtColor(np.array(bar), cv2.COLOR_RGB2BGR), img])
 
 
 def table_image(result: ImageResult, width: int) -> np.ndarray:
     """Judged parts (absent first), then one line listing the parts hidden in the CAD view."""
-    order = {ABSENT: 0, PRESENT: 1}
-    judged = sorted([p for p in result.parts if p.status != NOT_VISIBLE], key=lambda p: (order[p.status], p.value))
+    def rank(p):
+        return 0 if p.status == ABSENT else (1 if p.placement in FLAGS else 2)
+
+    judged = sorted([p for p in result.parts if p.status != NOT_VISIBLE], key=lambda p: (rank(p), p.value))
     hidden = [p for p in result.parts if p.status == NOT_VISIBLE]
     fs, rh = 18, 30
-    cols = [("#", 0.0), ("Part name (from JSON)", 0.04), ("Status", 0.42), ("Confidence", 0.54),
-            ("Outline score", 0.66), ("Appearance z", 0.80)]
+    cols = [("#", 0.0), ("Part name (from JSON)", 0.04), ("Status", 0.37), ("Confidence", 0.47),
+            ("Outline score", 0.58), ("Appearance z", 0.69), ("Place / size", 0.80)]
     tmp = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     hidden_text = "Not visible in this CAD view (hidden behind other parts, cannot be judged from one photo): " + \
                   ", ".join(f"#{p.value} {short_name(p.name, 22)}" for p in hidden)
@@ -272,13 +338,17 @@ def table_image(result: ImageResult, width: int) -> np.ndarray:
         y = 56 + rh * i
         if p.status == ABSENT:
             d.rectangle((16, y - 4, width - 16, y + rh - 6), fill=(253, 236, 236))
-        vals = [str(p.value), short_name(p.name, 48), p.status.lower(), p.confidence,
+        elif p.placement in FLAGS:
+            d.rectangle((16, y - 4, width - 16, y + rh - 6), fill=(253, 242, 228))
+        vals = [str(p.value), short_name(p.name, 40), p.status.lower(), p.confidence,
                 "" if p.outline_score is None else f"{p.outline_score:.2f}",
-                "-" if p.appearance_z is None else f"{p.appearance_z:.1f}"]
+                "-" if p.appearance_z is None else f"{p.appearance_z:.1f}", placement_text(p)]
         for (name, fx), v in zip(cols, vals):
-            is_status = name == "Status"
-            d.text((20 + int(fx * width), y), v, font=font(fs, is_status),
-                   fill=STATUS_RGB[p.status] if is_status else INK)
+            bold = name == "Status" or (name == "Place / size" and p.placement in FLAGS)
+            colr = STATUS_RGB[p.status] if name == "Status" else (
+                AMBER if name == "Place / size" and p.placement in FLAGS else
+                GREY if name == "Place / size" else INK)
+            d.text((20 + int(fx * width), y), v, font=font(fs, bold), fill=colr)
     y = 56 + rh * len(judged) + 12
     for ln in lines:
         d.text((20, y), ln, font=font(15), fill=GREY)
@@ -318,7 +388,7 @@ def make_outputs(ctx: DetectionContext, result: ImageResult, title: str):
         absent = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
     real_h = header(real_ann, f"Real photo  {title}", result, legend=True)
-    cad_h = header(cad_ann, "CAD view (aligned to the photo)", result)
+    cad_h = header(cad_ann, "CAD view (aligned to the photo)", result, legend=True)
     absent_h = header(absent, f"Missing parts  {title}", result)
 
     pair = np.hstack([cad_h, np.full((cad_h.shape[0], 10, 3), 255, np.uint8), real_h])

@@ -9,6 +9,23 @@ Both questions are measurements, not classifications. So the design is built aro
 
 ![Architecture](architecture.png)
 
+## 0. Working prototype in this repository
+
+The full design needs a calibrated camera and the 3-D CAD model. The supplied data has neither, so the repository contains the part of the design that works from one photo and one pre-rendered CAD view: [part_presence/placement.py](../part_presence/placement.py). It runs after the presence check (switch it off with `{"check_placement": false}` in a `--config` file).
+
+| Design step | What the prototype does |
+|---|---|
+| 5a.1 local pose refinement | Searches each present part's CAD outline around its CAD position for the best offset and size, on the same oriented-edge evidence as the presence check, then refines the size on a sharp edge map. Offsets and sizes are the centres of the score plateau, so the edge tolerance does not bias them. |
+| 5a.3 relative checks | Fits a robust partial-affine model (least median of squares) to all measured part positions and reports each part's residual. Perspective that a 2-D alignment cannot absorb moves neighbouring parts together, and the model removes it; a single displaced part does not drag it. |
+| 5b.3 scale-free size check | Compares each part's measured size with the median of its sibling copies (same part type), which also cancels shared biases. Parts without siblings are compared with the CAD size. |
+| 6 uncertainty and CANNOT JUDGE | Estimates the measurement uncertainty from the photo itself: the spread of the location residuals (Rayleigh 99 % radius) and of the sibling size deviations. If that is above the tolerance, the verdict is CANNOT_JUDGE instead of a guess. |
+| 6 verdicts | OK, MISPLACED (residual above 15 % of the part's size), WRONG_SIZE (size outside ±8 % of its siblings, at least 2 px on the radius, and fitting clearly better there than at any size within tolerance), CANNOT_JUDGE. A part that is not at its CAD position is searched for up to 1.2 part sizes away; if it is found there (outline match, not on another part, looks like its siblings), it is reported present but MISPLACED rather than missing. |
+
+What it shows on the data:
+
+- **Supplied photos: CANNOT_JUDGE, by design.** After alignment, correctly fitted fasteners still scatter by 26–45 % of their size (99 % radius) around their CAD positions, because the CAD renders were not made from the photo's exact camera pose (a nut that stands proud of the plate shifts with viewpoint). Sizes of identical nuts are uncertain by ±8–26 % for the same reason. Both exceed the tolerances, so the prototype says it cannot judge. This is the measured case for section 2: without the camera pose and a re-render, single-photo placement checks cannot reach a 15 % tolerance.
+- **Synthetic scenes where the CAD view matches the camera** (other colours, lighting, noise, randomly turned nuts, a slight perspective tilt): moved and resized parts are flagged and measured. On 20 held-out scenes per edit type it flags 78 of 80 moved parts, 75 of 80 resized parts and 17 of 20 wrong-size nuts, with no false flag on 1,600 unchanged part checks and a median offset error of 1 px. On edits of the supplied photos it misses moved and most resized parts, because location there is CANNOT_JUDGE. Full numbers and every miss: [benchmark/RESULTS.md](../benchmark/RESULTS.md).
+
 ## 1. Inputs
 
 | Input | Why it is needed |
@@ -96,7 +113,7 @@ Every measurement carries its uncertainty, propagated from camera pose, pixel no
 |---|---|
 | Mask cleaning, per-part outlines and occlusion order (`masks.py`) | Same, driven by masks rendered at the estimated pose |
 | CAD-to-photo alignment by oriented chamfer (`registration.py`) | Starting point for the 6-DoF pose; also a fallback when there are no fiducials |
-| Per-part outline search with shift and rotation (`detector.py`) | Already returns `shift_px` and `rotation_deg` per part, a 2D location residual. Add metric scale and uncertainty and it becomes the in-plane location check. |
+| Per-part outline search with shift and rotation (`detector.py`, `outline.py`) | Extended with scale in `placement.py` (section 0): 2-D location residuals, sibling-relative sizes and their uncertainty. Add metric scale from the camera pose and it becomes the in-plane location and dimension check. |
 | Sibling-appearance check (`appearance.py`) | Extends naturally to size: copies of one part type should also measure alike |
 | Present / absent / not-visible verdicts | Become MISSING / (go on to measurement) / CANNOT JUDGE |
 

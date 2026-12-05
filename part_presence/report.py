@@ -9,7 +9,24 @@ from typing import List, Tuple
 
 from .detector import ABSENT, NOT_VISIBLE, PRESENT, ImageResult
 
-_ORDER = {ABSENT: 0, PRESENT: 1, NOT_VISIBLE: 2}
+_ORDER = {ABSENT: 0, PRESENT: 2, NOT_VISIBLE: 3}
+_FLAGS = ("MISPLACED", "WRONG_SIZE")
+
+
+def _rank(p):
+    return 1 if p.status == PRESENT and p.placement in _FLAGS else _ORDER[p.status]
+
+
+def _place(p) -> str:
+    if p.placement == "MISPLACED":
+        return f"misplaced: {p.placement_reason}"
+    if p.placement == "WRONG_SIZE":
+        return f"wrong size: {p.placement_reason}"
+    if p.placement == "OK":
+        return "ok"
+    if p.placement == "CANNOT_JUDGE":
+        return "cannot judge"
+    return ""
 
 
 def write_json(result: ImageResult, path: str) -> None:
@@ -21,11 +38,14 @@ def write_csv(rows: List[Tuple[str, str, ImageResult]], path: str) -> None:
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["case", "real_image", "pixel_value", "part_name", "status", "confidence",
-                    "outline_score", "appearance_z", "visible_px", "reason"])
+                    "outline_score", "appearance_z", "visible_px", "reason", "placement", "offset_dx_px",
+                    "offset_dy_px", "offset_rel", "size_ratio", "placement_reason"])
         for case, img, r in rows:
             for p in r.parts:
+                off = p.offset_px or (None, None)
                 w.writerow([case, img, p.value, p.name, p.status, p.confidence, p.outline_score,
-                            p.appearance_z, p.visible_px_full, p.reason])
+                            p.appearance_z, p.visible_px_full, p.reason, p.placement, off[0], off[1],
+                            p.offset_rel, p.size_ratio, p.placement_reason])
 
 
 # Colours chosen for >= 4.5:1 contrast with white text (WCAG AA).
@@ -37,7 +57,7 @@ main{padding:20px 32px;max-width:1700px}
 section{background:#fff;border-radius:8px;padding:18px 22px;margin:0 0 26px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 h2{margin:0 0 4px;font-size:19px} .sub{color:#52606d;font-size:13px;margin-bottom:12px}
 .chips span{display:inline-block;padding:4px 10px;border-radius:12px;color:#fff;font-size:13px;margin-right:6px}
-.p{background:#1a7f37}.a{background:#c62828}.n{background:#5f6b7a}
+.p{background:#1a7f37}.a{background:#c62828}.n{background:#5f6b7a}.w{background:#b35c00}
 .warn{background:#fff4e5;border-left:4px solid #b35c00;padding:8px 12px;margin:10px 0;font-size:13px}
 .imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
 .imgs img{width:100%;border-radius:4px;border:1px solid #e4e7eb}
@@ -48,6 +68,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border-bottom:1px solid #e4e7eb;padding:5px 8px;text-align:left;vertical-align:top}
 th{background:#f5f7fa} td.st{font-weight:600}
 tr.ABSENT{background:#fdecec} tr.ABSENT td.st{color:#b71c1c} tr.PRESENT td.st{color:#1a7f37}
+tr.FLAG{background:#fdf2e4} tr.FLAG td.pl{color:#b35c00;font-weight:600} td.pl{color:#52606d}
 tr.NOT_VISIBLE td{color:#52606d}
 .overview td,.overview th{text-align:center}
 @media (max-width:1000px){.imgs{grid-template-columns:1fr}}
@@ -65,17 +86,28 @@ def write_html(entries, path: str, title: str = "CAD vs real part presence check
            f"<meta name='viewport' content='width=device-width,initial-scale=1'><title>{esc(title)}</title>"
            f"<style>{_CSS}</style></head><body>"]
     out.append(f"<header><h1>{esc(title)}</h1><p>Green solid outline = part found in the photo &middot; "
-               f"Red dashed, hatched = part from the CAD model missing in the photo &middot; Grey = hidden in "
-               f"this CAD view, cannot be judged from one photo &middot; ? = low confidence</p></header><main>")
+               f"Red dashed, hatched = part from the CAD model missing in the photo &middot; Amber = present but in "
+               f"the wrong place or of the wrong size (Problem 2 prototype) &middot; Grey = hidden in this CAD view, "
+               f"cannot be judged from one photo &middot; ? = low confidence</p></header><main>")
 
     out.append("<section><h2>Overview</h2><table class='overview'><tr><th>Case</th><th>Real image</th>"
-               "<th>Present</th><th>Absent</th><th>Not visible</th><th>Missing parts</th></tr>")
+               "<th>Present</th><th>Absent</th><th>Not visible</th><th>Missing parts</th>"
+               "<th>Place / size check</th></tr>")
     for e in entries:
         s = e["result"].summary()
         missing = ", ".join(f"#{p.value} {esc(p.name)}" for p in e["result"].parts if p.status == ABSENT) or "none"
+        pl = (e["result"].registration or {}).get("placement") or {}
+        ps = e["result"].placement_summary()
+        if not pl:
+            place = "off"
+        elif pl.get("location_judgeable"):
+            place = f"{ps['MISPLACED']} misplaced, {ps['WRONG_SIZE']} wrong size"
+        else:
+            unc = pl.get("location_uncertainty")
+            place = "cannot judge" + (f" (uncertainty &plusmn;{100 * unc:.0f} % of part size)" if unc else "")
         out.append(f"<tr><td>{esc(e['case'])}</td><td>{esc(e['image'])}</td>"
                    f"<td>{s[PRESENT]}</td><td>{s[ABSENT]}</td><td>{s[NOT_VISIBLE]}</td>"
-                   f"<td style='text-align:left'>{missing}</td></tr>")
+                   f"<td style='text-align:left'>{missing}</td><td>{place}</td></tr>")
     out.append("</table></section>")
 
     for e in entries:
@@ -88,7 +120,10 @@ def write_html(entries, path: str, title: str = "CAD vs real part presence check
                    f"{esc(os.path.basename(r.mask_path))} &middot; alignment: "
                    f"{esc(str(r.registration.get('method', '')))}</div>"
                    f"<div class='chips'><span class='p'>Present {s[PRESENT]}</span>"
-                   f"<span class='a'>Absent {s[ABSENT]}</span><span class='n'>Not visible {s[NOT_VISIBLE]}</span></div>")
+                   f"<span class='a'>Absent {s[ABSENT]}</span><span class='n'>Not visible {s[NOT_VISIBLE]}</span>"
+                   + (f"<span class='w'>Wrong place/size {r.placement_summary()['MISPLACED'] + r.placement_summary()['WRONG_SIZE']}</span>"
+                      if (r.registration or {}).get("placement", {}).get("location_judgeable") else "")
+                   + "</div>")
         chk = r.input_check or {}
         notes = list(chk.get("warnings", []))
         if chk.get("mask_values_not_in_json"):
@@ -111,14 +146,21 @@ def write_html(entries, path: str, title: str = "CAD vs real part presence check
             out.append(f"<details><summary>Side-by-side panel with part table</summary>"
                        f"<img src='{_src(f['panel'])}' alt='{esc('Panel: CAD and photo side by side - ' + label, quote=True)}' "
                        f"loading='lazy'></details>")
+        pl = (r.registration or {}).get("placement")
+        if pl and not pl.get("location_judgeable"):
+            out.append(f"<div class='warn'>Place / size check: cannot judge in this photo. After alignment, "
+                       f"correctly fitted parts still scatter by up to &plusmn;{100 * (pl.get('location_uncertainty') or 0):.0f} % "
+                       f"of their size around their CAD positions (the CAD view is not from the photo's exact "
+                       f"viewpoint), which is more than the {100 * pl['position_tol']:.0f} % tolerance.</div>")
         out.append("<table><tr><th>#</th><th>Part name (JSON)</th><th>Status</th><th>Confidence</th>"
-                   "<th>Outline score</th><th>Appearance z</th><th>Why</th></tr>")
-        for p in sorted(r.parts, key=lambda q: (_ORDER[q.status], q.value)):
-            out.append(f"<tr class='{p.status}'><td>{p.value}</td><td>{esc(p.name)}</td>"
+                   "<th>Outline score</th><th>Appearance z</th><th>Why</th><th>Place / size</th></tr>")
+        for p in sorted(r.parts, key=lambda q: (_rank(q), q.value)):
+            cls = p.status + (" FLAG" if p.placement in _FLAGS else "")
+            out.append(f"<tr class='{cls}'><td>{p.value}</td><td>{esc(p.name)}</td>"
                        f"<td class='st'>{p.status.replace('_', ' ').lower()}</td><td>{esc(p.confidence)}</td>"
                        f"<td>{'' if p.outline_score is None else p.outline_score}</td>"
                        f"<td>{'' if p.appearance_z is None else p.appearance_z}</td>"
-                       f"<td>{esc(p.reason)}</td></tr>")
+                       f"<td>{esc(p.reason)}</td><td class='pl'>{esc(_place(p))}</td></tr>")
         out.append("</table></section>")
     out.append("</main></body></html>")
     with open(path, "w", encoding="utf-8") as fh:

@@ -34,6 +34,8 @@ from .appearance import region_features, sibling_outlier_scores
 from .edges import color_gradient, oriented_edge_stack
 from .io_utils import Part, check_mask_against_parts, imread_bgr, load_part_map, read_label_mask
 from .masks import PartGeometry, clean_masks, geometry_from_masks, warp_masks
+from .outline import pose_search
+from .placement import CANNOT_JUDGE, MISPLACED, OK, WRONG_SIZE, check_placement
 from .registration import estimate_similarity, to_full_res, warp_image
 
 PRESENT = "PRESENT"
@@ -56,6 +58,19 @@ class Config:
     free_rotation_min_symmetry: float = 0.75  # ...if they look alike when turned 30 deg (nuts, bolt heads)
     small_part_rotation_deg: float = 10.0  # rotation slack for other small parts (perspective differences)
     register: bool = True
+    # Problem 2 prototype: placement and size check (see placement.py)
+    check_placement: bool = True
+    position_tol: float = 0.15       # max offset from the CAD position, as a fraction of part size
+    size_tol: float = 0.08           # max relative size difference (to siblings, else to the CAD part)
+    size_tol_px: float = 2.0         # ...but at least this many working px on the part's radius
+    size_gain: float = 0.05          # outside tolerance, the outline must fit this much better than inside
+    size_tol_max_uncertainty: float = 0.12  # sizes are judged only if the photo measures them this well
+    size_range: tuple = (0.75, 1.30) # sizes searched, relative to the CAD part
+    local_radius: float = 0.25       # offset search radius for present parts (x part size)
+    relocate_radius: float = 1.2     # search radius for a part not at its CAD position (x part size)
+    relocate_threshold: float = 0.50 # outline score needed to accept a part found away from its position
+    relocate_gain: float = 0.15      # a weakly present part moves to a match that scores this much higher
+    residual_floor: float = 0.02     # lower bound on the per-part residual spread (x part size)
 
 
 @dataclass
@@ -74,6 +89,17 @@ class PartResult:
     shift_px: tuple | None = None         # best local (dx, dy) after global alignment, full-res px
     rotation_deg: float | None = None     # best in-plane rotation found for the outline
     bbox_full: tuple | None = None        # x0, y0, x1, y1 in the photo, full-res px
+    # Problem 2 prototype (None = not checked)
+    placement: str | None = None          # OK / MISPLACED / WRONG_SIZE
+    placement_reason: str = ""
+    placement_score: float | None = None
+    offset_px: tuple | None = None        # (dx, dy) from the CAD position after alignment, full-res px
+    offset_rel: float | None = None       # |offset| / part size
+    size_ratio: float | None = None       # measured size / CAD size
+    size_gain: float | None = None        # outline score at that size minus score at CAD size
+    placement_uncertainty: float | None = None  # 99 % location uncertainty in this photo (x part size)
+    found_offset_px: tuple | None = None  # where the outline was found, relative to its CAD position (full-res px)
+    found_scale: float | None = None      # measured size relative to the CAD outline
 
 
 @dataclass
@@ -92,9 +118,17 @@ class ImageResult:
             s[p.status] += 1
         return s
 
+    def placement_summary(self) -> dict:
+        s = {OK: 0, MISPLACED: 0, WRONG_SIZE: 0, CANNOT_JUDGE: 0}
+        for p in self.parts:
+            if p.placement in s:
+                s[p.placement] += 1
+        return s
+
     def to_dict(self) -> dict:
         d = asdict(self)
         d["summary"] = self.summary()
+        d["placement_summary"] = self.placement_summary()
         return d
 
 
@@ -148,7 +182,7 @@ class PresenceDetector:
         cfg = self.cfg
         real, cad, labels, parts, check = self.load(real_path, cad_path, mask_path, json_path)
         H, W = real.shape[:2]
-        s = cfg.work_max_dim / max(H, W)
+        s = min(1.0, cfg.work_max_dim / max(H, W))   # never upsample
         wh, ww = int(round(H * s)), int(round(W * s))
         real_w = cv2.resize(real, (ww, wh), interpolation=cv2.INTER_AREA)
         mag, theta = color_gradient(real_w)
@@ -190,6 +224,10 @@ class PresenceDetector:
 
         results = [self._decide(p, geoms.get(p.value), evidence[p.value], appearance.get(p.value), s)
                    for p in parts]
+        if cfg.check_placement:
+            sharp = oriented_edge_stack(mag, theta, cfg.n_bins, 1)   # for measuring, not for finding
+            reg["placement"] = check_placement(results, geoms, evidence, stack, sharp, tau, cfg, s, label_work,
+                                               lab, mag, feats, names, areas)
         result = ImageResult(real_path, cad_path, mask_path, json_path, reg, results, check)
         return result, DetectionContext(real=real, cad_aligned=cad, scale=s, geoms=geoms)
 
@@ -222,36 +260,8 @@ class PresenceDetector:
         dmax = int(np.clip(round(0.04 * D), 2, 6))
         sh = np.arange(-dmax, dmax + 1)
         DX, DY = [a.ravel() for a in np.meshgrid(sh, sh)]
-        off = max(4.0, cfg.ridge_offset * D)
-
-        cx, cy = g.centroid
-        P = g.points - np.array([cx, cy], np.float32)
-        best = None
-        for a in rots:
-            ca, sa = np.cos(a), np.sin(a)
-            rx = P[:, 0] * ca - P[:, 1] * sa + cx
-            ry = P[:, 0] * sa + P[:, 1] * ca + cy
-            nx = g.inward[:, 0] * ca - g.inward[:, 1] * sa
-            ny = g.inward[:, 0] * sa + g.inward[:, 1] * ca
-            b = (np.round(np.mod(g.normals + a, np.pi) / (np.pi / nb)).astype(int) % nb)[None, :]
-
-            def sample(ox, oy):
-                xs = np.clip(np.round(rx[None, :] + ox[None, :] + DX[:, None]).astype(int), 0, ww - 1)
-                ys = np.clip(np.round(ry[None, :] + oy[None, :] + DY[:, None]).astype(int), 0, wh - 1)
-                return stack[b, ys, xs]
-
-            z = np.zeros_like(rx)
-            on = sample(z, z)
-            beside = np.maximum(sample(nx * off, ny * off), sample(-nx * off, -ny * off))
-            # an outline point counts when the photo has a strong edge of the right
-            # orientation there, and that edge peaks on the outline rather than
-            # belonging to some other structure a few pixels away
-            ridge = (on >= tau) & (on >= cfg.ridge_ratio * beside)
-            score = ridge.mean(1)
-            i = int(np.argmax(score))
-            if best is None or score[i] > best["score"]:
-                best = {"score": float(score[i]), "shift": (float(DX[i]), float(DY[i])), "rot": float(a)}
-        return best
+        return pose_search(g, stack, tau, ridge_ratio=cfg.ridge_ratio, ridge_offset=cfg.ridge_offset,
+                           rots=rots, scales=(1.0,), DX=DX, DY=DY)
 
     # ------------------------------------------------------------- decision
     def _decide(self, p: Part, g: PartGeometry | None, ev, app, s) -> PartResult:
