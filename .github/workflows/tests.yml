@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -31,4 +35,5 @@ jobs:
           python run.py --data data --out ci_outputs
           python evaluate.py --out ci_outputs
       - name: Short benchmark run
+        timeout-minutes: 12
         run: python benchmark/run_benchmark.py --quick --jobs 2

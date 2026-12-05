@@ -17,7 +17,7 @@ import os
 import shutil
 import sys
 import time
-from multiprocessing import Pool
+from multiprocessing import get_context
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -321,7 +321,8 @@ def main() -> int:
             s["example"] = True
         s["example_dir"] = examples
     print(f"{len(scns)} scenarios, running on {a.jobs} processes ...", flush=True)
-    with Pool(a.jobs) as pool:
+    # spawn, not fork: forking while OpenCV's worker threads are running can deadlock on Linux
+    with get_context("spawn").Pool(a.jobs) as pool:
         outs = []
         for i, o in enumerate(pool.imap_unordered(run_one, scns), 1):
             outs.append(o)
