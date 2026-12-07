@@ -10,9 +10,10 @@ Given a photo of a physical assembly, a render of its CAD model from the same vi
 
 | | |
 |---|---|
+| **One-page summary** | [docs/Summary.pdf](docs/Summary.pdf): task, method, results, Problem 2 design, limits (built by `python docs/make_summary.py`) |
 | **Run it** | `pip install -r requirements.txt` then `python run.py` (outputs in `outputs/`, open `outputs/report.html`) |
 | **Check it** | `python evaluate.py` (supplied data vs ground truth), `python -m pytest -q` (31 tests), `python benchmark/run_benchmark.py --quick` (about 4 min, written to `benchmark/quick/` so the committed results stay untouched) |
-| **Automated** | every push runs lint, tests, the supplied-data evaluation and a short benchmark on Python 3.11 and 3.13 ([.github/workflows/tests.yml](.github/workflows/tests.yml)) |
+| **Automated** | every push runs lint, tests, the supplied-data evaluation and a short benchmark on Python 3.12 and 3.13, with the pinned versions ([.github/workflows/tests.yml](.github/workflows/tests.yml)) |
 | **Supplied photos** | 64/64 part decisions correct, 5/5 missing parts found, 0 false alarms (thresholds tuned on these photos) |
 | **Fresh held-out round** | synthetic: 80/80 moves, 73/80 resizes, 0 false flags in 1,600 untouched parts; photo edits: 19/22 removed parts found, 17/512 wrong under heavy degradations ([RESULTS_fresh.md](benchmark/RESULTS_fresh.md)) |
 | **Confidence** | every decision carries a measured uncertainty: a part whose outline score lies within 1.5 standard errors of the threshold is marked `?` (the error grows with the blur measured in the photo, in its worst direction). Blind checks: round 4 flagged 32 of 41 wrong presence decisions ([RESULTS_r4.md](benchmark/RESULTS_r4.md)); after two fixes from it, round 5 flagged 28 of 35, with no confident error on a missing part in a degraded photo ([RESULTS_r5.md](benchmark/RESULTS_r5.md)) |
@@ -68,7 +69,7 @@ How to read the images:
 
 ## How to run
 
-Python 3.9+ (CI runs 3.11 and 3.13; older versions are no longer offered by the hosted runners).
+Python 3.12 or 3.13. `requirements.txt` pins the exact library versions that produced every result in this repository, so `python evaluate.py` and the benchmark reproduce them. The code itself only needs NumPy ≥ 1.23 and OpenCV ≥ 4.7 (it runs on Python 3.9+), but other versions can move a borderline score slightly.
 
 ```powershell
 pip install -r requirements.txt
@@ -271,5 +272,5 @@ tests/                     input validation, synthetic end-to-end, place / size,
 benchmark/                 held-out scenarios (scenes.py), runner, RESULTS.md, example images
 data/                      supplied test cases + ground_truth.json
 outputs/                   generated results
-docs/                      Problem 2 architecture (markdown + diagram)
+docs/                      Problem 2 architecture (markdown + diagram), one-page Summary.pdf and its build script
 ```

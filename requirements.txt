@@ -1,4 +1,6 @@
-numpy>=1.23
-opencv-python>=4.7
-Pillow>=9.2
-matplotlib>=3.6  # fonts for the result images; also docs/make_architecture_diagram.py
+# Exact versions that produced every result committed in this repository
+# (outputs/, benchmark/RESULTS*.md). Python 3.12 or 3.13.
+numpy==2.5.2
+opencv-python-headless==5.1.0.95   # no GUI needed: images are only read and written
+Pillow==12.3.0
+matplotlib==3.11.1                 # fonts for the result images; also docs/make_architecture_diagram.py
