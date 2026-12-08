@@ -358,6 +358,21 @@ def table_image(result: ImageResult, width: int) -> np.ndarray:
     return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
 
 
+def _warning_banner(result: ImageResult, width: int) -> List[np.ndarray]:
+    """Input warnings (wrong CAD for the photo, stretched aspect ratio) in amber, so a screenshot shows them."""
+    warns = (result.input_check or {}).get("warnings", [])
+    if not warns:
+        return []
+    f = font(17, True)
+    d = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    lines = [ln for w in warns for ln in _wrap(d, "WARNING: " + w, f, width - 40)]
+    im = Image.new("RGB", (width, 20 + 26 * len(lines)), AMBER)
+    d = ImageDraw.Draw(im)
+    for i, ln in enumerate(lines):
+        d.text((20, 10 + 26 * i), ln, font=f, fill=WHITE)
+    return [cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)]
+
+
 def _wrap(d, text, f, max_w) -> List[str]:
     words, lines, cur = text.split(" "), [], ""
     for w in words:
@@ -394,5 +409,6 @@ def make_outputs(ctx: DetectionContext, result: ImageResult, title: str):
     absent_h = header(absent, f"Missing parts  {title}", result)
 
     pair = np.hstack([cad_h, np.full((cad_h.shape[0], 10, 3), 255, np.uint8), real_h])
-    panel = np.vstack([pair, table_image(result, pair.shape[1])])
+    rows = [pair] + _warning_banner(result, pair.shape[1]) + [table_image(result, pair.shape[1])]
+    panel = np.vstack(rows)
     return {"real_annotated": real_h, "cad_annotated": cad_h, "absent_only": absent_h, "panel": panel}

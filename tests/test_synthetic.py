@@ -163,3 +163,5 @@ def test_wrong_cad_for_photo_is_flagged(scene, tmp_path):
     good, _ = det.detect(str(scene / "s_Real.png"), str(scene / "s_CAD.png"),
                          str(scene / "s_Mask.png"), str(scene / "s_PartNamesToPixelMap.json"))
     assert not good.input_check.get("warnings")
+    from part_presence.visualize import _warning_banner
+    assert len(_warning_banner(res, 800)) == 1 and _warning_banner(good, 800) == []
