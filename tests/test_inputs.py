@@ -1,5 +1,6 @@
 """Input parsing and validation."""
 import json
+import os
 
 import numpy as np
 import pytest
@@ -84,3 +85,58 @@ def test_mask_json_mismatch():
 ])
 def test_part_type_groups_copies(name, expected):
     assert part_type(name) == expected
+
+
+def test_part_type_keeps_size_in_name():
+    assert part_type("Bolt_M8") != part_type("Bolt_M10")
+    assert part_type("Bolts_M8_2") == part_type("Bolts_M8_1") == "bolts_m8"
+
+
+def test_task_naming_pairs_files_by_prefix(tmp_path):
+    from part_presence.io_utils import discover_cases
+    for pre in ("a", "b"):
+        for suffix in ("_CAD.png", "_Mask.png", "_PartNamesToPixelMap.json", "_Real.jpeg"):
+            (tmp_path / f"{pre}{suffix}").write_bytes(b"")
+    cases = {c.name: c for c in discover_cases(str(tmp_path))}
+    assert len(cases) == 2
+    for pre, c in zip("ab", sorted(cases.values(), key=lambda c: c.name)):
+        files = [c.cad_path, c.mask_path, c.json_path, *c.real_paths]
+        assert all(os.path.basename(f).startswith(pre + "_") for f in files), files
+
+
+def test_exif_orientation_applied(tmp_path):
+    from PIL import Image
+    from part_presence.io_utils import imread_bgr
+    im = Image.new("RGB", (40, 20), (255, 0, 0))
+    exif = im.getexif()
+    exif[0x0112] = 6                         # stored sideways, displayed rotated 90 deg
+    p = tmp_path / "x_Real.jpeg"
+    im.save(p, exif=exif)
+    assert imread_bgr(str(p)).shape[:2] == (40, 20)
+
+
+@pytest.mark.parametrize("bad", [{"outline_threshold": "0.3"}, {"register": 1}, {"size_range": [0.8]}, [1]])
+def test_config_types_checked(tmp_path, bad):
+    import run
+    p = tmp_path / "settings.json"
+    p.write_text(json.dumps(bad))
+    with pytest.raises(InputError):
+        run.build_config(run.argparse.Namespace(config=str(p), no_register=False,
+                                                outline_threshold=None, appearance_z=None))
+
+
+def test_config_numbers_accepted(tmp_path):
+    import run
+    p = tmp_path / "settings.json"
+    p.write_text(json.dumps({"outline_threshold": 1, "size_range": [0.8, 1.2], "check_placement": False}))
+    cfg = run.build_config(run.argparse.Namespace(config=str(p), no_register=False,
+                                                  outline_threshold=None, appearance_z=None))
+    assert cfg.outline_threshold == 1.0 and cfg.size_range == (0.8, 1.2) and cfg.check_placement is False
+
+
+def test_evaluate_fails_without_results(tmp_path, monkeypatch):
+    import evaluate
+    gt = tmp_path / "gt.json"
+    gt.write_text(json.dumps({"Case/photo.png": [3]}))
+    monkeypatch.setattr("sys.argv", ["evaluate.py", "--out", str(tmp_path / "empty"), "--gt", str(gt)])
+    assert evaluate.main() == 1

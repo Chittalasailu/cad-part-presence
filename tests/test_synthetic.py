@@ -145,3 +145,21 @@ def test_missing_nut_is_found_in_a_blurred_photo(scene):
     assert status[4] == ABSENT, res.parts
     for v in (1, 2, 3, 5, 6):
         assert status[v] == PRESENT, [p for p in res.parts if p.value == v]
+
+
+def test_wrong_cad_for_photo_is_flagged(scene, tmp_path):
+    """A photo of something else must not get confident verdicts from this CAD view."""
+    rng = np.random.default_rng(7)
+    other = cv2.GaussianBlur(rng.integers(0, 255, (H, W, 3), dtype=np.uint8), (0, 0), 2)
+    cv2.rectangle(other, (100, 600), (700, 950), (200, 60, 60), -1)
+    imwrite(str(tmp_path / "other_Real.png"), other)
+    det = PresenceDetector(Config(work_max_dim=1000))
+    with pytest.warns(UserWarning, match="match the photo's edges poorly"):
+        res, _ = det.detect(str(tmp_path / "other_Real.png"), str(scene / "s_CAD.png"),
+                            str(scene / "s_Mask.png"), str(scene / "s_PartNamesToPixelMap.json"))
+    assert any("poorly" in w for w in res.input_check["warnings"])
+    assert all(p.confidence == "low" for p in res.parts if p.status != "NOT_VISIBLE")
+
+    good, _ = det.detect(str(scene / "s_Real.png"), str(scene / "s_CAD.png"),
+                         str(scene / "s_Mask.png"), str(scene / "s_PartNamesToPixelMap.json"))
+    assert not good.input_check.get("warnings")
