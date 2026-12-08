@@ -72,6 +72,7 @@ class Config:
     free_rotation_min_symmetry: float = 0.75  # ...if they look alike when turned 30 deg (nuts, bolt heads)
     small_part_rotation_deg: float = 10.0  # rotation slack for other small parts (perspective differences)
     register: bool = True
+    min_alignment_score: float = 0.5 # below this the CAD outlines do not sit on photo edges: wrong CAD for this photo
     # Problem 2 prototype: placement and size check (see placement.py)
     check_placement: bool = True
     position_tol: float = 0.15       # max offset from the CAD position, as a fraction of part size
@@ -246,6 +247,17 @@ class PresenceDetector:
 
         results = [self._decide(p, geoms.get(p.value), evidence[p.value], appearance.get(p.value), s, blur_worst)
                    for p in parts]
+        fit = reg.get("aligned_score", reg.get("identity_score"))
+        if fit is not None and fit < cfg.min_alignment_score:
+            msg = (f"the CAD outlines match the photo's edges poorly (alignment score {fit:.2f}, expected "
+                   f">= {cfg.min_alignment_score}): this CAD render, mask or JSON is probably not of this photo's "
+                   "part or viewpoint, so every decision is low confidence")
+            warnings.warn(msg)
+            check.setdefault("warnings", []).append(msg)
+            for r in results:
+                if r.status != NOT_VISIBLE:
+                    r.confidence = "low"
+                    r.reason += "; CAD view does not match this photo"
         if cfg.check_placement:
             sharp = oriented_edge_stack(mag, theta, cfg.n_bins, 1)   # for measuring, not for finding
             reg["placement"] = check_placement(results, geoms, evidence, stack, sharp, tau, cfg, s, label_work,

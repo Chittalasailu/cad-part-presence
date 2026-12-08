@@ -54,9 +54,33 @@ def process(case: TestCase, out_root: str, cfg: Config, entries: list, rows: lis
         s = result.summary()
         print(f"[{case.name}] {os.path.basename(real_path)}: present={s['PRESENT']} absent={s['ABSENT']} "
               f"not_visible={s['NOT_VISIBLE']}  ({time.time() - t0:.1f}s)")
+        for w in result.input_check.get("warnings", []):
+            print(f"      WARNING: {w}")
         for p in result.parts:
             if p.status == ABSENT:
                 print(f"      MISSING: #{p.value} {p.name}")
+
+
+def _typed(key, value, default, source):
+    """A config value of the same kind as the default, or an InputError naming the setting."""
+    def is_num(x):
+        return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+    if isinstance(default, bool):
+        ok = isinstance(value, bool)
+    elif isinstance(default, int):
+        ok = isinstance(value, int) and not isinstance(value, bool)
+    elif isinstance(default, float):
+        ok = is_num(value)
+        value = float(value) if ok else value
+    elif isinstance(default, tuple):
+        ok = isinstance(value, list) and len(value) == len(default) and all(is_num(x) for x in value)
+        value = tuple(value) if ok else value
+    else:
+        ok = True
+    if not ok:
+        raise InputError(f"Setting {key!r} in {source} must be like {default!r}, got {value!r}")
+    return value
 
 
 def build_config(a) -> Config:
@@ -64,12 +88,14 @@ def build_config(a) -> Config:
     if a.config:
         with open(a.config, "r", encoding="utf-8") as f:
             overrides = json.load(f)
+        if not isinstance(overrides, dict):
+            raise InputError(f"{a.config} must hold a JSON object of setting: value")
         known = {fl.name for fl in dataclasses.fields(Config)}
         unknown = sorted(set(overrides) - known)
         if unknown:
             raise InputError(f"Unknown setting(s) in {a.config}: {unknown}. Valid: {sorted(known)}")
         for k, v in overrides.items():
-            setattr(cfg, k, v)
+            setattr(cfg, k, _typed(k, v, getattr(cfg, k), a.config))
     if a.outline_threshold is not None:
         cfg.outline_threshold = a.outline_threshold
     if a.appearance_z is not None:
