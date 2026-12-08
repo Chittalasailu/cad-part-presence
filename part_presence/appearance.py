@@ -24,8 +24,11 @@ FLOORS = np.array([12.0, 5.0, 5.0, 10.0, 0.20])
 
 
 def part_type(name: str) -> str:
-    """'large_washer_3' -> 'large_washer', 'hex nut ..._BRep_1.019' -> 'hex nut ..._BRep_1'."""
-    t = re.sub(r"[\s_\-\.]*\d+$", "", name.strip())
+    """'large_washer_3' -> 'large_washer', 'hex nut ..._BRep_1.019' -> 'hex nut ..._BRep_1'.
+
+    Only an index set off by a separator is stripped: 'Bolt_M8' and 'Bolt_M10' are different types.
+    """
+    t = re.sub(r"[\s_\-\.]+\d+$", "", name.strip())
     return t.lower() or name.lower()
 
 

@@ -389,13 +389,14 @@ def check_placement(results, geoms, evidence, stack, sharp, tau, cfg, s, label_w
                 continue
         # away from where the CAD model and the other parts put it (a nut that moved with its washer counts)
         away = float(np.hypot(*_loo_residual(r.value, m["shift"], meas, geoms, "partial"))) / D
-        ref = refs.get(r.value) or _size_references({**meas, r.value: m}, geoms)[r.value] or 1.0
+        sib_ref = refs.get(r.value) or _size_references({**meas, r.value: m}, geoms)[r.value]
+        ref = sib_ref or 1.0
         if away <= cfg.position_tol and not (size_ok(r.value) and resized(r.value, m, ref)[0]):
             continue          # nothing convincing away from the CAD position or at another size
         meas[r.value] = m
         rel[r.value] = rel_offset(r.value, m)
         types[r.value] = part_type(g.part.name)
-        refs.setdefault(r.value, refs.get(r.value))
+        refs[r.value] = sib_ref   # judge its size against its siblings, as decided above
         if r.status == ABSENT:
             r.status = PRESENT
             r.confidence = "high" if m["score"] >= cfg.relocate_threshold + cfg.margin else "low"
