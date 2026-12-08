@@ -27,21 +27,27 @@ def main() -> int:
     with open(a.gt, encoding="utf-8") as f:
         gt = {k: set(v) for k, v in json.load(f).items() if not k.startswith("_")}
 
-    tp = tn = fp = fn = nv = pfa = pcj = pok = 0
+    tp = tn = fp = fn = nv = pfa = pcj = pok = no_result = 0
     scored = []   # (outline_score, appearance_z, truly_absent) for the sensitivity sweep
     for key, missing in gt.items():
         case, img = key.split("/")
         path = os.path.join(a.out, case, os.path.splitext(img)[0] + "_results.json")
         if not os.path.exists(path):
-            print(f"{key}: no result file")
+            print(f"{key:36s} ERROR: no result file {path}")
+            no_result += 1
             continue
         with open(path, encoding="utf-8") as f:
             res = json.load(f)
         errs = []
+        reported = {p["value"] for p in res["parts"]}
+        for v in sorted(missing - reported):
+            fn += 1
+            errs.append(f"#{v} is missing in the photo but not in the results")
         for p in res["parts"]:
             if p["status"] == "NOT_VISIBLE":
                 nv += 1
                 if p["value"] in missing:
+                    fn += 1
                     errs.append(f"#{p['value']} is missing but hidden in the CAD view")
                 continue
             truth_absent = p["value"] in missing
@@ -68,8 +74,11 @@ def main() -> int:
     print(f"\nJudged parts: {n}   correct: {tp + tn}   accuracy: {(tp + tn) / max(n, 1):.3f}")
     print(f"Missing parts found: {tp}/{tp + fn}   false alarms: {fp}   hidden in CAD view (not judged): {nv}")
     print(f"Placement: false alarms {pfa}   OK {pok}   CANNOT_JUDGE {pcj}")
-    sensitivity(scored)
-    return 0 if fp + fn + pfa == 0 else 1
+    if no_result:
+        print(f"Result files missing for {no_result} of {len(gt)} images: run run.py first")
+    if scored:
+        sensitivity(scored)
+    return 0 if fp + fn + pfa + no_result == 0 and n > 0 else 1
 
 
 def sensitivity(scored, outline_default=0.30, z_default=3.0, outline_strong=0.70):
