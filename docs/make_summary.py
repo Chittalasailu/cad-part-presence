@@ -151,7 +151,7 @@ def build():
     s.append(Spacer(1, 3))
     s.append(Paragraph(
         "<b>Reproduce:</b> pip install -r requirements.txt (pinned versions) &middot; python run.py &middot; "
-        "python evaluate.py &middot; python -m pytest (31 tests). GitHub Actions runs all of these and a short "
+        "python evaluate.py &middot; python -m pytest (41 tests). GitHub Actions runs all of these and a short "
         "benchmark on every push.", small))
     doc.build(s)
     return OUT
