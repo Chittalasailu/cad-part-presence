@@ -12,7 +12,7 @@ Given a photo of a physical assembly, a render of its CAD model from the same vi
 |---|---|
 | **One-page summary** | [docs/Summary.pdf](docs/Summary.pdf): task, method, results, Problem 2 design, limits (built by `python docs/make_summary.py`) |
 | **Run it** | `pip install -r requirements.txt` then `python run.py` (outputs in `outputs/`, open `outputs/report.html`) |
-| **Check it** | `python evaluate.py` (supplied data vs ground truth), `python -m pytest -q` (41 tests), `python benchmark/run_benchmark.py --quick` (about 4 min, written to `benchmark/quick/` so the committed results stay untouched) |
+| **Check it** | `python evaluate.py` (supplied data vs ground truth), `python -m pytest -q` (41 tests), `python benchmark/run_benchmark.py --quick` (about 2 min, written to `benchmark/quick/` so the committed results stay untouched) |
 | **Automated** | every push runs lint, tests, the supplied-data evaluation and a short benchmark on Python 3.12 and 3.13, with the pinned versions ([.github/workflows/tests.yml](.github/workflows/tests.yml)) |
 | **Supplied photos** | 64/64 part decisions correct, 5/5 missing parts found, 0 false alarms (thresholds tuned on these photos) |
 | **Fresh held-out round** | synthetic: 80/80 moves, 73/80 resizes, 0 false flags in 1,600 untouched parts; photo edits: 19/22 removed parts found, 17/512 wrong under heavy degradations ([RESULTS_fresh.md](benchmark/RESULTS_fresh.md)) |
@@ -117,7 +117,7 @@ python -m pytest -m "not slow"
 python -m pytest
 ```
 
-The fast tests cover input parsing and validation, an end-to-end synthetic scene (a plate with five nuts, one left out of the shifted, recoloured "photo"), and the place / size check on synthetic scenes with a moved part, a resized part and a wrong nut size. The slow test runs the five supplied photos against the ground truth (about 2 min).
+The fast tests cover input parsing and validation, an end-to-end synthetic scene (a plate with five nuts, one left out of the shifted, recoloured "photo"), and the place / size check on synthetic scenes with a moved part, a resized part and a wrong nut size. The slow test runs the five supplied photos against the ground truth (about 10–20 s; the whole suite takes under a minute).
 
 Benchmark (about 9 minutes per round on 6 cores; `--fresh` runs the second round, `--quick` a short run):
 
@@ -127,7 +127,7 @@ python benchmark/run_benchmark.py
 
 A case folder is found automatically if it contains a CAD image, a mask, a JSON file and one or more real photos. With the task's naming, files are paired by their `<>` prefix, so one folder may hold several parts (`a_CAD.png`, `a_Mask.png`, `a_PartNamesToPixelMap.json`, `a_Real.jpeg`, `b_CAD.png`, ...) and each photo is checked only against its own CAD render, mask and JSON. With the naming of the supplied data (`FG_*` render, `Mask_*` mask, `BG_*` photos) each folder is one case. Phone photos are read upright: the EXIF orientation tag is applied. The JSON may be `{"<mask>": [{"Name", "StencilValue"}, ...]}`, a plain list of such entries, or `{"part name": value}`. The mask value may sit in a grey image or in one colour channel; in the supplied data it is the red channel.
 
-Runtime is about 8 s per 12 MP photo on a laptop CPU, presence and place / size check together (images are processed at 1800 px on the longest side). `{"check_placement": false}` in a `--config` file skips the latter. No GPU and no trained model are needed.
+Runtime is about 2–5 s per 12 MP photo on a laptop or CI CPU, presence and place / size check together (images are processed at 1800 px on the longest side). `{"check_placement": false}` in a `--config` file skips the latter. No GPU and no trained model are needed.
 
 ## How it works
 
