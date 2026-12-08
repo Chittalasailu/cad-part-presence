@@ -4,6 +4,7 @@ from __future__ import annotations
 import glob
 import json
 import os
+import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Iterable, List
@@ -33,15 +34,15 @@ class TestCase:
 
 
 def imread_bgr(path: str) -> np.ndarray:
-    """Read an image as 8-bit BGR, dropping alpha. Handles non-ASCII paths on Windows."""
+    """Read an image as 8-bit BGR, dropping alpha. Handles non-ASCII paths on Windows.
+
+    The EXIF orientation tag is applied, so a phone photo stored sideways is
+    read upright, as it is displayed (IMREAD_UNCHANGED would ignore the tag).
+    """
     data = np.fromfile(path, dtype=np.uint8)
-    img = cv2.imdecode(data, cv2.IMREAD_UNCHANGED)
+    img = cv2.imdecode(data, cv2.IMREAD_COLOR | cv2.IMREAD_ANYDEPTH)
     if img is None:
         raise InputError(f"Could not read image: {path}")
-    if img.ndim == 2:
-        img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-    elif img.shape[2] == 4:
-        img = img[..., :3]
     if img.dtype != np.uint8:
         img = cv2.normalize(img, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     return np.ascontiguousarray(img)
@@ -163,14 +164,44 @@ def _first(patterns: List[str], folder: str) -> str | None:
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".webp")
 
 
-def discover_case(folder: str) -> TestCase:
-    """Find CAD / mask / json / real images in one folder.
+def _discover_prefixed(folder: str) -> List[TestCase]:
+    """Task naming: every <prefix>_CAD.* is its own case, paired only with files of the same prefix.
+
+    A folder may hold several parts (a_CAD.png, b_CAD.png, ...); each photo must be
+    checked against its own CAD render, mask and part map, never another part's.
+    """
+    cads = sorted(p for p in glob.glob(os.path.join(folder, "*_CAD.*")) if p.lower().endswith(IMAGE_EXT))
+    folder_name = os.path.basename(os.path.normpath(folder))
+    cases = []
+    for cad in cads:
+        prefix = os.path.basename(cad).rsplit("_CAD.", 1)[0]
+        esc = glob.escape(prefix)
+        mask = _first([f"{esc}_Mask.*"], folder)
+        js = _first([f"{esc}_PartNamesToPixelMap.json", f"{esc}*.json"], folder)
+        reals = sorted(r for r in glob.glob(os.path.join(folder, f"{esc}_Real*.*")) if r.lower().endswith(IMAGE_EXT))
+        missing = [n for n, v in (("mask", mask), ("part json", js)) if v is None] + ([] if reals else ["real image"])
+        if missing:
+            warnings.warn(f"{cad}: no matching {', '.join(missing)} with prefix '{prefix}', skipped")
+            continue
+        name = folder_name if len(cads) == 1 else f"{folder_name}_{prefix}"
+        cases.append(TestCase(name=name, cad_path=cad, mask_path=mask, json_path=js, real_paths=reals))
+    return cases
+
+
+def discover_case(folder: str) -> List[TestCase]:
+    """Find the cases (CAD / mask / json / real images) in one folder.
 
     Supports the naming in the task statement (<>_Real.jpeg, <>_CAD.png,
-    <>_Mask.png, <>_PartNamesToPixelMap.json) and the naming used in the
-    shared data (BG_* = real photo, FG_* = CAD render, Mask_* = mask).
+    <>_Mask.png, <>_PartNamesToPixelMap.json), where files are paired by their
+    <> prefix, and the naming used in the shared data (BG_* = real photo,
+    FG_* = CAD render, Mask_* = mask), one case per folder.
     """
-    cad = _first(["*_CAD.*", "*CAD*.png", "FG_*.*"], folder)
+    if glob.glob(os.path.join(folder, "*_CAD.*")):
+        cases = _discover_prefixed(folder)
+        if not cases:
+            raise FileNotFoundError(f"{folder}: no <>_CAD file with a matching mask, json and real image")
+        return cases
+    cad = _first(["*CAD*.png", "FG_*.*"], folder)
     mask = _first(["*_Mask.*", "*Mask*.*"], folder)
     js = _first(["*PartNamesToPixelMap*.json", "*.json"], folder)
     reals = sorted(set(glob.glob(os.path.join(folder, "*_Real.*")) +
@@ -180,17 +211,17 @@ def discover_case(folder: str) -> TestCase:
     missing = [n for n, v in (("CAD image", cad), ("mask", mask), ("part json", js)) if v is None]
     if missing or not reals:
         raise FileNotFoundError(f"{folder}: missing {missing or ['real image']}")
-    return TestCase(name=os.path.basename(os.path.normpath(folder)), cad_path=cad,
-                    mask_path=mask, json_path=js, real_paths=reals)
+    return [TestCase(name=os.path.basename(os.path.normpath(folder)), cad_path=cad,
+                     mask_path=mask, json_path=js, real_paths=reals)]
 
 
 def discover_cases(root: str) -> List[TestCase]:
-    """Every sub-folder (or the folder itself) that holds a complete case."""
+    """Every sub-folder (or the folder itself) that holds complete cases."""
     cases = []
     candidates = [root] + sorted(d for d in glob.glob(os.path.join(root, "*")) if os.path.isdir(d))
     for d in candidates:
         try:
-            cases.append(discover_case(d))
+            cases.extend(discover_case(d))
         except FileNotFoundError:
             continue
     return cases
